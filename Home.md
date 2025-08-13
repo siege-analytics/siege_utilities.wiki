@@ -37,13 +37,13 @@ Siege Utilities is a comprehensive Python utilities package providing **1147+ fu
 - **[Client Management](Examples/Client-Management)** - Profile creation and branding
 
 ### Recipes
-- **[Analytics Integration](Recipes/Analytics-Integration)** - Multi-platform data collection
-- **[Architecture Analysis](Recipes/Architecture-Analysis)** - Package structure and analysis tools
-- **[Basic Setup](Recipes/Basic-Setup)** - Installation and configuration
-- **[Batch Processing](Recipes/Batch-Processing)** - Efficient multi-file operations
-- **[Bivariate Choropleth Maps](Recipes/Bivariate-Choropleth-Maps)** - Two-variable geographic visualization
-- **[Comprehensive Reporting](Recipes/Comprehensive-Reporting)** - PDF & PowerPoint generation
-- **[Spark Processing](Recipes/Spark-Processing)** - Distributed computing with 500+ functions
+- **[Analytics Integration](Analytics-Integration)** - Multi-platform data collection
+- **[Architecture Analysis](Architecture-Analysis)** - Package structure and analysis tools
+- **[Basic Setup](Basic-Setup)** - Installation and configuration
+- **[Batch Processing](Batch-Processing)** - Efficient multi-file operations
+- **[Bivariate Choropleth Maps](Bivariate-Choropleth-Maps)** - Two-variable geographic visualization
+- **[Comprehensive Reporting](Comprehensive-Reporting)** - PDF & PowerPoint generation
+- **[Spark Processing](Spark-Processing)** - Distributed computing with 500+ functions
 
 ## Key Features
 
@@ -85,12 +85,12 @@ Siege Utilities is a comprehensive Python utilities package providing **1147+ fu
 
 ### Configuration & Management (23 functions)
 - **Client Profiles**: Contact information and branding
-- **Connection Management**: Database and service connections
+- **Connection Profiles**: Database and service connections
 - **User Configuration**: Personal preferences and API keys
 
 ## Getting Started
 
-1. **[Basic Setup](Recipes/Basic-Setup)** - Install and configure Siege Utilities
+1. **[Basic Setup](Basic-Setup)** - Install and configure Siege Utilities
 2. **[Getting Started Guide](Getting-Started)** - Learn basic usage patterns
 3. **[Testing Guide](Testing-Guide)** - Verify your installation
 4. **[Client Management](Examples/Client-Management)** - Set up your first client profile
