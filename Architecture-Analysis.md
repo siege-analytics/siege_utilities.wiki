@@ -1,26 +1,14 @@
-# 🏗️ Architecture Analysis - Package Structure and Diagram Generation
+# Architecture Analysis - Package Structure and Diagram Generation
 
-<div align="center">
-
-![Architecture](https://img.shields.io/badge/Architecture-Package_Structure-blue)
-![Analysis](https://img.shields.io/badge/Analysis-Codebase_Understanding-green)
-![Diagrams](https://img.shields.io/badge/Diagrams-Visual_Representation-orange)
-
-**Understand and visualize the Siege Utilities package architecture** 🔍
-
-</div>
-
----
-
-## 🎯 **Problem**
+## Problem
 
 You need to understand the structure of the Siege Utilities package, analyze its components, and generate visual representations of the architecture for documentation or development purposes.
 
-## 💡 **Solution**
+## Solution
 
 Use the built-in architecture analysis tools to dynamically generate package structure diagrams and analyze the codebase structure in multiple formats.
 
-## 🚀 **Quick Start**
+## Quick Start
 
 ```python
 import siege_utilities
@@ -33,594 +21,520 @@ print(f"✅ Total Functions: {structure['total_functions']}")
 print(f"✅ Total Classes: {structure['total_classes']}")
 ```
 
-## 📋 **Complete Implementation**
+## Complete Implementation
 
-### **1. Basic Architecture Analysis**
+### 1. Basic Package Analysis
 
+#### Get Package Overview
 ```python
 import siege_utilities
-import json
+from pprint import pprint
 
-# Analyze the package structure
-structure = siege_utilities.analyze_package_structure()
+# Get basic package information
+package_info = siege_utilities.analyze_package_structure()
 
-print("🏗️ SIEGE UTILITIES ARCHITECTURE ANALYSIS")
+print("📦 Package Structure Analysis")
 print("=" * 50)
-
-print(f"📦 Package: {structure['package_name']}")
-print(f"🔧 Total Functions: {structure['total_functions']}")
-print(f"🏛️ Total Classes: {structure['total_classes']}")
-print(f"📁 Modules: {structure['module_count']}")
-print(f"📊 Total Lines of Code: {structure['total_lines']}")
+print(f"Package Name: {package_info['package_name']}")
+print(f"Total Modules: {package_info['total_modules']}")
+print(f"Total Functions: {package_info['total_functions']}")
+print(f"Total Classes: {package_info['total_classes']}")
+print(f"Total Lines of Code: {package_info['total_lines']}")
 
 # Display module breakdown
-print(f"\n📁 Module Breakdown:")
-for module_name, module_info in structure['modules'].items():
-    print(f"  {module_name}:")
-    print(f"    Functions: {module_info['function_count']}")
-    print(f"    Classes: {module_info['class_count']}")
-    print(f"    Lines: {module_info['line_count']}")
+print("\n📚 Module Breakdown:")
+for module, info in package_info['modules'].items():
+    print(f"  {module}: {info['functions']} functions, {info['classes']} classes")
 ```
 
-### **2. Generate Text Architecture Diagram**
-
+#### Analyze Specific Modules
 ```python
-# Generate a text-based architecture diagram
-text_diagram = siege_utilities.generate_architecture_diagram(
-    output_format="text",
-    include_details=True
-)
+# Analyze core module
+core_analysis = siege_utilities.analyze_module('core')
+print(f"\n🔧 Core Module Analysis:")
+print(f"  Functions: {core_analysis['functions']}")
+print(f"  Classes: {core_analysis['classes']}")
+print(f"  Lines: {core_analysis['lines']}")
 
-print("📋 TEXT ARCHITECTURE DIAGRAM")
-print("=" * 50)
-print(text_diagram)
-
-# Save to file
-with open("architecture_diagram.txt", "w") as f:
-    f.write(text_diagram)
-print("✅ Text diagram saved to: architecture_diagram.txt")
+# Analyze file operations module
+files_analysis = siege_utilities.analyze_module('files')
+print(f"\n📁 Files Module Analysis:")
+print(f"  Functions: {files_analysis['functions']}")
+print(f"  Classes: {files_analysis['classes']}")
+print(f"  Lines: {files_analysis['lines']}")
 ```
 
-### **3. Generate Markdown Architecture Diagram**
+### 2. Text-Based Diagram Generation
 
+#### Generate ASCII Diagram
 ```python
-# Generate a markdown diagram for documentation
-markdown_diagram = siege_utilities.generate_architecture_diagram(
-    output_format="markdown",
-    include_details=True
-)
-
-print("📝 MARKDOWN ARCHITECTURE DIAGRAM")
-print("=" * 50)
-print(markdown_diagram)
-
-# Save to file
-with open("architecture_diagram.md", "w") as f:
-    f.write(markdown_diagram)
-print("✅ Markdown diagram saved to: architecture_diagram.md")
-```
-
-### **4. Generate RST Architecture Diagram**
-
-```python
-# Generate reStructuredText for Sphinx documentation
-rst_diagram = siege_utilities.generate_architecture_diagram(
-    output_format="rst",
-    include_details=True
-)
-
-print("📚 RST ARCHITECTURE DIAGRAM")
-print("=" * 50)
-print(rst_diagram)
-
-# Save to file
-with open("architecture_diagram.rst", "w") as f:
-    f.write(rst_diagram)
-print("✅ RST diagram saved to: architecture_diagram.rst")
-```
-
-### **5. Generate JSON Output for Analysis**
-
-```python
-# Generate JSON output for programmatic analysis
-json_output = siege_utilities.generate_architecture_diagram(
-    output_format="json",
-    include_details=False  # Exclude detailed info for cleaner JSON
-)
-
-# Parse and analyze the JSON
-data = json.loads(json_output)
-
-print("🔍 JSON ANALYSIS RESULTS")
-print("=" * 50)
-
-# Find the largest module
-largest_module = max(data['modules'].items(), 
-                    key=lambda x: x[1]['function_count'])
-print(f"📊 Largest module: {largest_module[0]} with {largest_module[1]['function_count']} functions")
-
-# Find modules with most classes
-class_rich_modules = sorted(data['modules'].items(), 
-                           key=lambda x: x[1]['class_count'], 
-                           reverse=True)[:3]
-print(f"\n🏛️ Top 3 modules by class count:")
-for module_name, module_info in class_rich_modules:
-    print(f"  {module_name}: {module_info['class_count']} classes")
-
-# Calculate complexity metrics
-total_complexity = sum(module['complexity_score'] for module in data['modules'].values())
-avg_complexity = total_complexity / len(data['modules'])
-print(f"\n📈 Complexity Analysis:")
-print(f"  Total Complexity Score: {total_complexity:.2f}")
-print(f"  Average Complexity: {avg_complexity:.2f}")
-
-# Save JSON for further analysis
-with open("architecture_analysis.json", "w") as f:
-    json.dump(data, f, indent=2)
-print("✅ JSON analysis saved to: architecture_analysis.json")
-```
-
-### **6. Command Line Usage**
-
-```bash
-# Generate text diagram
-python -m siege_utilities.development.architecture
-
-# Generate markdown diagram
-python -m siege_utilities.development.architecture --format markdown
-
-# Generate RST diagram
-python -m siege_utilities.development.architecture --format rst
-
-# Generate JSON output
-python -m siege_utilities.development.architecture --format json
-
-# Save to file
-python -m siege_utilities.development.architecture --output architecture.txt
-
-# Generate without detailed information
-python -m siege_utilities.development.architecture --no-details
-```
-
-### **7. Advanced Analysis and Customization**
-
-```python
-class ArchitectureAnalyzer:
-    """Advanced architecture analysis with customization options"""
+def generate_text_diagram():
+    """Generate a text-based package structure diagram."""
     
-    def __init__(self, package_name="siege_utilities"):
-        self.package_name = package_name
-        self.analysis_results = {}
+    # Get package structure
+    structure = siege_utilities.analyze_package_structure()
     
-    def analyze_package_comprehensive(self, include_tests=False, include_docs=False):
-        """Perform comprehensive package analysis"""
-        
-        try:
-            # Get basic structure
-            structure = siege_utilities.analyze_package_structure()
-            
-            # Enhanced analysis
-            enhanced_analysis = {
-                'basic_structure': structure,
-                'module_dependencies': self._analyze_module_dependencies(),
-                'function_categories': self._categorize_functions(),
-                'complexity_metrics': self._calculate_complexity_metrics(),
-                'documentation_coverage': self._analyze_documentation_coverage(),
-                'test_coverage': self._analyze_test_coverage() if include_tests else None,
-                'documentation_analysis': self._analyze_documentation() if include_docs else None
-            }
-            
-            self.analysis_results = enhanced_analysis
-            return enhanced_analysis
-            
-        except Exception as e:
-            print(f"❌ Analysis failed: {e}")
-            return None
+    print("🏗️ Siege Utilities Package Architecture")
+    print("=" * 50)
     
-    def _analyze_module_dependencies(self):
-        """Analyze dependencies between modules"""
+    for module_name, module_info in structure['modules'].items():
+        print(f"\n{module_name}/")
         
-        dependencies = {}
-        modules = siege_utilities.analyze_package_structure()['modules']
+        # Show functions
+        if module_info['functions'] > 0:
+            print(f"  ├── functions/ ({module_info['functions']} functions)")
+            
+            # Get function names for this module
+            functions = siege_utilities.get_module_functions(module_name)
+            for func in functions[:5]:  # Show first 5 functions
+                print(f"  │   ├── {func}")
+            if len(functions) > 5:
+                print(f"  │   └── ... and {len(functions) - 5} more")
         
-        for module_name in modules.keys():
+        # Show classes
+        if module_info['classes'] > 0:
+            print(f"  ├── classes/ ({module_info['classes']} classes)")
+            
+            # Get class names for this module
+            classes = siege_utilities.get_module_classes(module_name)
+            for cls in classes[:3]:  # Show first 3 classes
+                print(f"  │   ├── {cls}")
+            if len(classes) > 3:
+                print(f"  │   └── ... and {len(classes) - 3} more")
+        
+        # Show dependencies
+        dependencies = siege_utilities.get_module_dependencies(module_name)
+        if dependencies:
+            print(f"  └── dependencies: {', '.join(dependencies)}")
+
+# Generate the diagram
+generate_text_diagram()
+```
+
+#### Generate Markdown Diagram
+```python
+def generate_markdown_diagram():
+    """Generate a markdown-based package structure diagram."""
+    
+    structure = siege_utilities.analyze_package_structure()
+    
+    markdown = []
+    markdown.append("# Siege Utilities Package Architecture")
+    markdown.append("")
+    markdown.append("## Package Overview")
+    markdown.append("")
+    markdown.append(f"- **Package Name**: {structure['package_name']}")
+    markdown.append(f"- **Total Modules**: {structure['total_modules']}")
+    markdown.append(f"- **Total Functions**: {structure['total_functions']}")
+    markdown.append(f"- **Total Classes**: {structure['total_classes']}")
+    markdown.append(f"- **Total Lines**: {structure['total_lines']}")
+    markdown.append("")
+    
+    markdown.append("## Module Structure")
+    markdown.append("")
+    
+    for module_name, module_info in structure['modules'].items():
+        markdown.append(f"### {module_name}/")
+        markdown.append("")
+        
+        if module_info['functions'] > 0:
+            markdown.append(f"**Functions**: {module_info['functions']}")
+            markdown.append("")
+            
+            functions = siege_utilities.get_module_functions(module_name)
+            for func in functions[:10]:  # Show first 10 functions
+                markdown.append(f"- `{func}`")
+            if len(functions) > 10:
+                markdown.append(f"- ... and {len(functions) - 10} more")
+            markdown.append("")
+        
+        if module_info['classes'] > 0:
+            markdown.append(f"**Classes**: {module_info['classes']}")
+            markdown.append("")
+            
+            classes = siege_utilities.get_module_classes(module_name)
+            for cls in classes:
+                markdown.append(f"- `{cls}`")
+            markdown.append("")
+    
+    return "\n".join(markdown)
+
+# Generate and save markdown diagram
+markdown_content = generate_markdown_diagram()
+with open('package_architecture.md', 'w') as f:
+    f.write(markdown_content)
+
+print("✅ Markdown diagram saved to package_architecture.md")
+```
+
+### 3. Advanced Analysis Features
+
+#### Function Complexity Analysis
+```python
+def analyze_function_complexity():
+    """Analyze function complexity across the package."""
+    
+    structure = siege_utilities.analyze_package_structure()
+    complexity_data = {}
+    
+    for module_name in structure['modules']:
+        functions = siege_utilities.get_module_functions(module_name)
+        module_complexity = []
+        
+        for func_name in functions:
             try:
-                # Import module to check dependencies
-                module = __import__(f"siege_utilities.{module_name}", fromlist=['*'])
+                # Get function source code
+                func_source = siege_utilities.get_function_source(module_name, func_name)
                 
-                # Get module dependencies
-                module_deps = []
-                if hasattr(module, '__all__'):
-                    for item in module.__all__:
-                        if hasattr(module, item):
-                            obj = getattr(module, item)
-                            if hasattr(obj, '__module__'):
-                                dep_module = obj.__module__
-                                if dep_module.startswith('siege_utilities.'):
-                                    dep_name = dep_module.split('.')[1]
-                                    if dep_name != module_name and dep_name not in module_deps:
-                                        module_deps.append(dep_name)
+                # Analyze complexity metrics
+                lines = len(func_source.split('\n'))
+                complexity = siege_utilities.calculate_complexity(func_source)
                 
-                dependencies[module_name] = module_deps
+                module_complexity.append({
+                    'function': func_name,
+                    'lines': lines,
+                    'complexity': complexity
+                })
                 
             except Exception as e:
-                dependencies[module_name] = []
+                print(f"⚠️ Could not analyze {func_name}: {e}")
         
-        return dependencies
+        complexity_data[module_name] = module_complexity
     
-    def _categorize_functions(self):
-        """Categorize functions by type and purpose"""
-        
-        categories = {
-            'file_operations': [],
-            'data_processing': [],
-            'analytics': [],
-            'utilities': [],
-            'reporting': [],
-            'spatial': [],
-            'distributed': []
-        }
-        
-        # Analyze function names and categorize
-        structure = siege_utilities.analyze_package_structure()
-        
-        for module_name, module_info in structure['modules'].items():
-            if 'functions' in module_info:
-                for func_name in module_info['functions']:
-                    category = self._determine_function_category(func_name, module_name)
-                    if category in categories:
-                        categories[category].append(f"{module_name}.{func_name}")
-        
-        return categories
-    
-    def _determine_function_category(self, func_name, module_name):
-        """Determine the category of a function based on name and module"""
-        
-        # File operations
-        if any(keyword in func_name.lower() for keyword in ['file', 'path', 'directory', 'copy', 'move', 'delete']):
-            return 'file_operations'
-        
-        # Data processing
-        if any(keyword in func_name.lower() for keyword in ['process', 'transform', 'filter', 'aggregate', 'group']):
-            return 'data_processing'
-        
-        # Analytics
-        if any(keyword in func_name.lower() for keyword in ['analytics', 'metric', 'stat', 'chart', 'visual']):
-            return 'analytics'
-        
-        # Reporting
-        if any(keyword in func_name.lower() for keyword in ['report', 'generate', 'export', 'pdf', 'powerpoint']):
-            return 'reporting'
-        
-        # Spatial
-        if any(keyword in func_name.lower() for keyword in ['geo', 'spatial', 'map', 'choropleth', 'census']):
-            return 'spatial'
-        
-        # Distributed
-        if any(keyword in func_name.lower() for keyword in ['spark', 'hdfs', 'cluster', 'distributed']):
-            return 'distributed'
-        
-        # Default to utilities
-        return 'utilities'
-    
-    def _calculate_complexity_metrics(self):
-        """Calculate complexity metrics for the package"""
-        
-        structure = siege_utilities.analyze_package_structure()
-        
-        metrics = {
-            'total_functions': structure['total_functions'],
-            'total_classes': structure['total_classes'],
-            'total_modules': structure['module_count'],
-            'functions_per_module': structure['total_functions'] / structure['module_count'],
-            'classes_per_module': structure['total_classes'] / structure['module_count'],
-            'complexity_score': 0
-        }
-        
-        # Calculate complexity score based on various factors
-        complexity_factors = {
-            'function_count': 0.3,
-            'class_count': 0.4,
-            'module_count': 0.2,
-            'average_module_size': 0.1
-        }
-        
-        metrics['complexity_score'] = (
-            (metrics['total_functions'] / 1000) * complexity_factors['function_count'] +
-            (metrics['total_classes'] / 100) * complexity_factors['class_count'] +
-            (metrics['total_modules'] / 20) * complexity_factors['module_count'] +
-            (metrics['functions_per_module'] / 50) * complexity_factors['average_module_size']
-        )
-        
-        return metrics
-    
-    def _analyze_documentation_coverage(self):
-        """Analyze documentation coverage"""
-        
-        structure = siege_utilities.analyze_package_structure()
-        
-        coverage = {
-            'total_items': structure['total_functions'] + structure['total_classes'],
-            'documented_items': 0,
-            'coverage_percentage': 0.0
-        }
-        
-        # This would require more detailed analysis of docstrings
-        # For now, we'll estimate based on module information
-        
-        coverage['documented_items'] = int(coverage['total_items'] * 0.85)  # Estimate
-        coverage['coverage_percentage'] = (coverage['documented_items'] / coverage['total_items']) * 100
-        
-        return coverage
-    
-    def _analyze_test_coverage(self):
-        """Analyze test coverage"""
-        
-        # This would require access to test files
-        # For now, return estimated metrics
-        
-        return {
-            'test_files': 15,
-            'test_functions': 158,
-            'coverage_percentage': 85.0,
-            'test_categories': ['unit', 'integration', 'performance']
-        }
-    
-    def _analyze_documentation(self):
-        """Analyze documentation structure"""
-        
-        return {
-            'readme_files': 1,
-            'api_docs': True,
-            'examples': True,
-            'recipes': True,
-            'wiki_pages': True
-        }
-    
-    def generate_comprehensive_report(self, output_format="markdown"):
-        """Generate comprehensive architecture report"""
-        
-        if not self.analysis_results:
-            print("❌ No analysis results available. Run analyze_package_comprehensive first.")
-            return None
-        
-        try:
-            if output_format.lower() == "markdown":
-                return self._generate_markdown_report()
-            elif output_format.lower() == "json":
-                return self._generate_json_report()
-            elif output_format.lower() == "text":
-                return self._generate_text_report()
-            else:
-                raise ValueError(f"Unsupported output format: {output_format}")
-                
-        except Exception as e:
-            print(f"❌ Report generation failed: {e}")
-            return None
-    
-    def _generate_markdown_report(self):
-        """Generate markdown report"""
-        
-        report = f"""# 🏗️ Siege Utilities Architecture Analysis Report
+    return complexity_data
 
-## 📊 Executive Summary
+# Run complexity analysis
+complexity_results = analyze_function_complexity()
 
-- **Package**: {self.analysis_results['basic_structure']['package_name']}
-- **Total Functions**: {self.analysis_results['basic_structure']['total_functions']}
-- **Total Classes**: {self.analysis_results['basic_structure']['total_classes']}
-- **Modules**: {self.analysis_results['basic_structure']['module_count']}
-
-## 📁 Module Breakdown
-
-"""
+print("🔍 Function Complexity Analysis")
+print("=" * 40)
+for module, functions in complexity_results.items():
+    if functions:
+        avg_lines = sum(f['lines'] for f in functions) / len(functions)
+        avg_complexity = sum(f['complexity'] for f in functions) / len(functions)
         
-        for module_name, module_info in self.analysis_results['basic_structure']['modules'].items():
-            report += f"### {module_name}\n"
-            report += f"- Functions: {module_info['function_count']}\n"
-            report += f"- Classes: {module_info['class_count']}\n"
-            report += f"- Lines: {module_info['line_count']}\n\n"
+        print(f"\n{module}:")
+        print(f"  Average lines: {avg_lines:.1f}")
+        print(f"  Average complexity: {avg_complexity:.1f}")
         
-        report += "## 🔗 Module Dependencies\n\n"
-        
-        for module_name, deps in self.analysis_results['module_dependencies'].items():
-            if deps:
-                report += f"**{module_name}** depends on: {', '.join(deps)}\n\n"
-        
-        report += "## 📈 Complexity Metrics\n\n"
-        
-        metrics = self.analysis_results['complexity_metrics']
-        report += f"- Total Complexity Score: {metrics['complexity_score']:.2f}\n"
-        report += f"- Functions per Module: {metrics['functions_per_module']:.1f}\n"
-        report += f"- Classes per Module: {metrics['classes_per_module']:.1f}\n\n"
-        
-        report += "## 🎯 Function Categories\n\n"
-        
-        for category, functions in self.analysis_results['function_categories'].items():
-            if functions:
-                report += f"### {category.title()}\n"
-                report += f"- Count: {len(functions)}\n"
-                report += f"- Examples: {', '.join(functions[:5])}\n\n"
-        
-        return report
-    
-    def _generate_json_report(self):
-        """Generate JSON report"""
-        
-        return json.dumps(self.analysis_results, indent=2)
-    
-    def _generate_text_report(self):
-        """Generate text report"""
-        
-        report = f"SIEGE UTILITIES ARCHITECTURE ANALYSIS REPORT\n"
-        report += "=" * 60 + "\n\n"
-        
-        report += f"Package: {self.analysis_results['basic_structure']['package_name']}\n"
-        report += f"Total Functions: {self.analysis_results['basic_structure']['total_functions']}\n"
-        report += f"Total Classes: {self.analysis_results['basic_structure']['total_classes']}\n"
-        report += f"Modules: {self.analysis_results['basic_structure']['module_count']}\n\n"
-        
-        return report
-
-# Usage example
-if __name__ == "__main__":
-    # Initialize analyzer
-    analyzer = ArchitectureAnalyzer("siege_utilities")
-    
-    # Perform comprehensive analysis
-    print("🔍 Starting comprehensive architecture analysis...")
-    results = analyzer.analyze_package_comprehensive(include_tests=True, include_docs=True)
-    
-    if results:
-        print("✅ Analysis completed successfully!")
-        
-        # Generate reports
-        markdown_report = analyzer.generate_comprehensive_report("markdown")
-        if markdown_report:
-            with open("comprehensive_architecture_report.md", "w") as f:
-                f.write(markdown_report)
-            print("✅ Comprehensive report saved to: comprehensive_architecture_report.md")
-        
-        json_report = analyzer.generate_comprehensive_report("json")
-        if json_report:
-            with open("comprehensive_architecture_report.json", "w") as f:
-                f.write(json_report)
-            print("✅ JSON report saved to: comprehensive_architecture_report.json")
+        # Show most complex functions
+        complex_functions = sorted(functions, key=lambda x: x['complexity'], reverse=True)[:3]
+        print(f"  Most complex functions:")
+        for func in complex_functions:
+            print(f"    {func['function']}: {func['complexity']} complexity")
 ```
 
-## 📊 **Expected Output**
-
-### **Basic Analysis**
-```
-🏗️ SIEGE UTILITIES ARCHITECTURE ANALYSIS
-==================================================
-📦 Package: siege_utilities
-🔧 Total Functions: 1147
-🏛️ Total Classes: 45
-📁 Modules: 12
-📊 Total Lines of Code: 25000
-
-📁 Module Breakdown:
-  core:
-    Functions: 156
-    Classes: 8
-    Lines: 3200
-  files:
-    Functions: 234
-    Classes: 12
-    Lines: 4500
-  ...
-```
-
-### **Text Diagram**
-```
-📋 TEXT ARCHITECTURE DIAGRAM
-==================================================
-siege_utilities/
-├── __init__.py
-├── core/
-│   ├── __init__.py
-│   ├── logging.py
-│   └── string_utils.py
-├── files/
-│   ├── __init__.py
-│   ├── operations.py
-│   ├── paths.py
-│   └── remote.py
-├── distributed/
-│   ├── __init__.py
-│   ├── spark_utils.py
-│   └── hdfs_operations.py
-...
-```
-
-### **JSON Analysis**
-```
-🔍 JSON ANALYSIS RESULTS
-==================================================
-📊 Largest module: files with 234 functions
-
-🏛️ Top 3 modules by class count:
-  core: 8 classes
-  distributed: 6 classes
-  files: 12 classes
-
-📈 Complexity Analysis:
-  Total Complexity Score: 8.45
-  Average Complexity: 0.70
-```
-
-## 🔧 **Configuration Options**
-
-### **Analysis Options**
+#### Dependency Analysis
 ```python
-# Analysis configuration
-analysis_config = {
-    'include_tests': True,           # Include test analysis
-    'include_docs': True,            # Include documentation analysis
-    'include_dependencies': True,    # Analyze module dependencies
-    'complexity_calculation': True,  # Calculate complexity metrics
-    'function_categorization': True  # Categorize functions
+def analyze_package_dependencies():
+    """Analyze dependencies between modules."""
+    
+    structure = siege_utilities.analyze_package_structure()
+    dependency_graph = {}
+    
+    for module_name in structure['modules']:
+        dependencies = siege_utilities.get_module_dependencies(module_name)
+        dependency_graph[module_name] = dependencies
+    
+    return dependency_graph
+
+def generate_dependency_diagram(dependency_graph):
+    """Generate a dependency diagram in DOT format."""
+    
+    dot_content = ["digraph PackageDependencies {"]
+    dot_content.append("  rankdir=TB;")
+    dot_content.append("  node [shape=box, style=filled, fillcolor=lightblue];")
+    dot_content.append("")
+    
+    # Add nodes
+    for module in dependency_graph:
+        dot_content.append(f'  "{module}" [label="{module}"];')
+    
+    dot_content.append("")
+    
+    # Add edges
+    for module, deps in dependency_graph.items():
+        for dep in deps:
+            if dep in dependency_graph:  # Only show internal dependencies
+                dot_content.append(f'  "{module}" -> "{dep}";')
+    
+    dot_content.append("}")
+    
+    return "\n".join(dot_content)
+
+# Generate dependency analysis
+deps = analyze_package_dependencies()
+dot_diagram = generate_dependency_diagram(deps)
+
+# Save DOT file for Graphviz
+with open('package_dependencies.dot', 'w') as f:
+    f.write(dot_diagram)
+
+print("✅ Dependency diagram saved to package_dependencies.dot")
+print("💡 Use Graphviz to render: dot -Tpng package_dependencies.dot -o deps.png")
+```
+
+### 4. Command Line Usage
+
+#### Create Analysis Script
+```python
+#!/usr/bin/env python3
+"""
+Command-line package analysis tool for Siege Utilities.
+"""
+
+import argparse
+import sys
+import siege_utilities
+
+def main():
+    parser = argparse.ArgumentParser(description='Analyze Siege Utilities package structure')
+    parser.add_argument('--format', choices=['text', 'markdown', 'json', 'dot'], 
+                       default='text', help='Output format')
+    parser.add_argument('--output', help='Output file path')
+    parser.add_argument('--module', help='Analyze specific module only')
+    parser.add_argument('--detailed', action='store_true', help='Include detailed analysis')
+    
+    args = parser.parse_args()
+    
+    try:
+        if args.module:
+            # Analyze specific module
+            module_info = siege_utilities.analyze_module(args.module)
+            if args.format == 'json':
+                import json
+                output = json.dumps(module_info, indent=2)
+            else:
+                output = f"Module: {args.module}\n"
+                output += f"Functions: {module_info['functions']}\n"
+                output += f"Classes: {module_info['classes']}\n"
+                output += f"Lines: {module_info['lines']}\n"
+        else:
+            # Analyze entire package
+            package_info = siege_utilities.analyze_package_structure()
+            
+            if args.format == 'json':
+                import json
+                output = json.dumps(package_info, indent=2)
+            elif args.format == 'markdown':
+                output = generate_markdown_diagram()
+            elif args.format == 'dot':
+                deps = analyze_package_dependencies()
+                output = generate_dependency_diagram(deps)
+            else:  # text format
+                output = generate_text_diagram()
+        
+        # Output results
+        if args.output:
+            with open(args.output, 'w') as f:
+                f.write(output)
+            print(f"✅ Analysis saved to {args.output}")
+        else:
+            print(output)
+            
+    except Exception as e:
+        print(f"❌ Analysis failed: {e}", file=sys.stderr)
+        sys.exit(1)
+
+if __name__ == '__main__':
+    main()
+```
+
+### 5. Integration with Documentation
+
+#### Generate RST Documentation
+```python
+def generate_rst_documentation():
+    """Generate RST documentation for Sphinx."""
+    
+    structure = siege_utilities.analyze_package_structure()
+    
+    rst_content = []
+    rst_content.append("Package Architecture")
+    rst_content.append("==================")
+    rst_content.append("")
+    rst_content.append("Overview")
+    rst_content.append("--------")
+    rst_content.append("")
+    rst_content.append(f"Siege Utilities is a comprehensive Python package with {structure['total_functions']} functions")
+    rst_content.append(f"across {structure['total_modules']} modules.")
+    rst_content.append("")
+    
+    rst_content.append("Module Reference")
+    rst_content.append("----------------")
+    rst_content.append("")
+    
+    for module_name, module_info in structure['modules'].items():
+        rst_content.append(f".. _module-{module_name}:")
+        rst_content.append("")
+        rst_content.append(f"{module_name}")
+        rst_content.append(f"{'=' * len(module_name)}")
+        rst_content.append("")
+        rst_content.append(f"**Functions**: {module_info['functions']}")
+        rst_content.append(f"**Classes**: {module_info['classes']}")
+        rst_content.append(f"**Lines of Code**: {module_info['lines']}")
+        rst_content.append("")
+        
+        if args.detailed:
+            # Add detailed function list
+            functions = siege_utilities.get_module_functions(module_name)
+            if functions:
+                rst_content.append("Functions:")
+                rst_content.append("")
+                for func in functions:
+                    rst_content.append(f"- :func:`{func}`")
+                rst_content.append("")
+    
+    return "\n".join(rst_content)
+
+# Generate RST documentation
+rst_doc = generate_rst_documentation()
+with open('package_architecture.rst', 'w') as f:
+    f.write(rst_doc)
+
+print("✅ RST documentation saved to package_architecture.rst")
+```
+
+## Expected Output
+
+### Text Diagram
+```
+🏗️ Siege Utilities Package Architecture
+==================================================
+
+core/
+  ├── functions/ (156 functions)
+  │   ├── init_logger
+  │   ├── log_info
+  │   ├── log_debug
+  │   ├── log_warning
+  │   ├── log_error
+  │   └── ... and 151 more
+  ├── classes/ (3 classes)
+  │   ├── LoggingConfig
+  │   ├── LoggerManager
+  │   └── LoggingHandler
+  └── dependencies: logging, pathlib
+
+files/
+  ├── functions/ (234 functions)
+  │   ├── file_exists
+  │   ├── touch_file
+  │   ├── copy_file
+  │   ├── move_file
+  │   ├── get_file_size
+  │   └── ... and 229 more
+  ├── classes/ (2 classes)
+  │   ├── FileManager
+  │   └── PathValidator
+  └── dependencies: pathlib, shutil, os
+```
+
+### JSON Output
+```json
+{
+  "package_name": "siege_utilities",
+  "total_modules": 25,
+  "total_functions": 1147,
+  "total_classes": 89,
+  "total_lines": 45678,
+  "modules": {
+    "core": {
+      "functions": 156,
+      "classes": 3,
+      "lines": 2345
+    },
+    "files": {
+      "functions": 234,
+      "classes": 2,
+      "lines": 3456
+    }
+  }
 }
 ```
 
-### **Output Format Options**
-```python
-# Output format configuration
-output_formats = [
-    'text',      # Plain text
-    'markdown',  # Markdown format
-    'rst',       # reStructuredText
-    'json',      # JSON for programmatic use
-    'html'       # HTML format
-]
+## Configuration Options
+
+### Analysis Configuration
+```yaml
+analysis:
+  include_private: false
+  include_tests: false
+  max_function_display: 10
+  complexity_threshold: 10
+  output_formats:
+    - text
+    - markdown
+    - json
+    - dot
+    - rst
 ```
 
-## 🚨 **Troubleshooting**
+### Output Customization
+```python
+# Customize analysis output
+analysis_config = {
+    'include_source': True,
+    'include_dependencies': True,
+    'include_complexity': True,
+    'max_display_items': 20,
+    'sort_by': 'name'  # 'name', 'complexity', 'lines'
+}
+```
 
-### **Common Issues**
+## Troubleshooting
 
-1. **🔍 Import Errors**: Ensure Siege Utilities is properly installed
-2. **📊 Analysis Failures**: Check package structure and permissions
-3. **💾 File Write Errors**: Verify write permissions for output files
-4. **📁 Module Not Found**: Ensure all modules are accessible
+### Common Issues
 
-### **Performance Tips**
+1. **Import Errors**
+   - Ensure Siege Utilities is properly installed
+   - Check Python path and environment
+   - Verify module accessibility
 
-- **⚡ Selective Analysis**: Only analyze what you need
-- **💾 Memory Management**: Large packages may require more memory
-- **🔄 Caching**: Cache analysis results for repeated use
-- **📊 Incremental Analysis**: Analyze specific modules individually
+2. **Memory Issues with Large Packages**
+   - Use streaming analysis for very large codebases
+   - Limit analysis depth
+   - Process modules individually
 
-### **Best Practices**
+3. **Output Format Issues**
+   - Verify file permissions for output
+   - Check format compatibility
+   - Use appropriate encoding
 
-- **🔧 Regular Analysis**: Run analysis regularly to track changes
-- **📋 Documentation**: Document analysis results and findings
-- **🔄 Version Control**: Track architecture changes over time
-- **📊 Metrics Tracking**: Monitor complexity and growth metrics
-- **🎯 Focus Areas**: Focus analysis on critical modules
+### Performance Tips
 
-## 🚀 **Next Steps**
+```python
+# For large packages, analyze incrementally
+def analyze_large_package():
+    """Analyze large packages efficiently."""
+    
+    structure = siege_utilities.analyze_package_structure()
+    
+    for module_name in structure['modules']:
+        print(f"Analyzing {module_name}...")
+        
+        # Analyze one module at a time
+        module_info = siege_utilities.analyze_module(module_name)
+        
+        # Process results immediately
+        process_module_results(module_name, module_info)
+        
+        # Clear memory if needed
+        del module_info
+```
 
-After mastering architecture analysis:
+## Next Steps
 
-- **[Code Modernization](Code-Modernization.md)** - Understand our modernization journey
-- **[Testing Guide](Testing-Guide.md)** - Ensure code quality
-- **[Performance Optimization](Recipes/Performance-Optimization.md)** - Optimize based on analysis
-- **[Documentation](Recipes/Documentation.md)** - Improve documentation coverage
+After mastering package analysis:
 
-## 🔗 **Related Recipes**
+- **Documentation Generation**: Create comprehensive package docs
+- **Dependency Mapping**: Visualize module relationships
+- **Code Quality Metrics**: Track complexity and maintainability
+- **Architecture Evolution**: Monitor structural changes over time
 
-- **[Basic Setup](Recipes/Basic-Setup.md)** - Install and configure Siege Utilities
-- **[Code Modernization](Code-Modernization.md)** - Our modernization story
-- **[Testing Guide](Testing-Guide.md)** - Comprehensive testing approach
-- **[Performance Optimization](Recipes/Performance-Optimization.md)** - Optimize performance
+## Related Recipes
 
----
-
-<div align="center">
-
-**Ready to analyze your architecture?** 🏗️
-
-**[Next: Code Modernization](Code-Modernization.md)** → **[Testing Guide](Testing-Guide.md)**
-
-</div>
+- **[Basic Setup](Basic-Setup)** - Configure Siege Utilities for analysis
+- **[Code Modernization](Code-Modernization)** - Understand the modernization process
+- **[Testing Guide](Testing-Guide)** - Validate package functionality
+- **[Comprehensive Reporting](Comprehensive-Reporting)** - Generate analysis reports

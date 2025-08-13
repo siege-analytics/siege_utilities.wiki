@@ -1,26 +1,14 @@
-# 📁 Batch File Processing - Efficient Multi-File Operations
+# Batch File Processing - Efficient Multi-File Operations
 
-<div align="center">
-
-![Batch Processing](https://img.shields.io/badge/Batch_Processing-Multi_File-blue)
-![Efficiency](https://img.shields.io/badge/Efficiency-Parallel_Execution-green)
-![Error Handling](https://img.shields.io/badge/Error_Handling-Comprehensive-orange)
-
-**Process multiple files efficiently with proper error handling and logging** ⚡
-
-</div>
-
----
-
-## 🎯 **Problem**
+## Problem
 
 You have a large number of files that need to be processed, transformed, or analyzed. Processing them one by one would be inefficient and time-consuming.
 
-## 💡 **Solution**
+## Solution
 
 Use Siege Utilities to create efficient batch processing workflows that can handle multiple files simultaneously with proper error handling, logging, and parallel execution.
 
-## 🚀 **Quick Start**
+## Quick Start
 
 ```python
 import siege_utilities
@@ -40,465 +28,720 @@ results = [process_single_file(f) for f in files]
 print(f"✅ Processed {len(results)} files")
 ```
 
-## 📋 **Complete Implementation**
+## Complete Implementation
 
-### **1. Basic Batch Processing**
+### 1. Basic Batch Processing
 
+#### Simple File Processing
 ```python
 import siege_utilities
-import os
 from pathlib import Path
-
-# Setup logging for batch operations
-siege_utilities.log_info("Starting batch processing operations")
+import time
 
 def process_single_file(file_path):
-    """Process a single file and return results"""
+    """Process a single file with basic operations."""
     try:
         # Get file information
         file_size = siege_utilities.get_file_size(file_path)
-        file_ext = Path(file_path).suffix
+        file_exists = siege_utilities.file_exists(file_path)
+        
+        if not file_exists:
+            return {'file': file_path, 'status': 'error', 'message': 'File not found'}
         
         # Process based on file type
-        if file_ext == '.csv':
-            return {'file': file_path, 'type': 'csv', 'size': file_size, 'status': 'processed'}
-        elif file_ext == '.txt':
-            return {'file': file_path, 'type': 'text', 'size': file_size, 'status': 'processed'}
+        file_extension = Path(file_path).suffix.lower()
+        
+        if file_extension == '.txt':
+            result = process_text_file(file_path)
+        elif file_extension == '.csv':
+            result = process_csv_file(file_path)
+        elif file_extension == '.json':
+            result = process_json_file(file_path)
         else:
-            return {'file': file_path, 'type': file_ext, 'size': file_size, 'status': 'skipped'}
+            result = {'status': 'skipped', 'message': f'Unsupported file type: {file_extension}'}
+        
+        return {
+            'file': file_path,
+            'size': file_size,
+            'status': 'success',
+            'result': result
+        }
+        
+    except Exception as e:
+        return {
+            'file': file_path,
+            'status': 'error',
+            'message': str(e)
+        }
+
+def process_text_file(file_path):
+    """Process a text file."""
+    try:
+        # Count lines
+        line_count = siege_utilities.count_lines(file_path)
+        
+        # Check if file is empty
+        if line_count == 0:
+            return {'action': 'empty_file', 'lines': 0}
+        
+        # Read first few lines for analysis
+        with open(file_path, 'r') as f:
+            first_lines = [f.readline().strip() for _ in range(min(5, line_count))]
+        
+        return {
+            'action': 'text_analysis',
+            'total_lines': line_count,
+            'sample_lines': first_lines
+        }
+        
+    except Exception as e:
+        return {'action': 'error', 'message': str(e)}
+
+def process_csv_file(file_path):
+    """Process a CSV file."""
+    try:
+        import pandas as pd
+        
+        # Read CSV
+        df = pd.read_csv(file_path)
+        
+        return {
+            'action': 'csv_analysis',
+            'rows': len(df),
+            'columns': len(df.columns),
+            'column_names': list(df.columns),
+            'data_types': df.dtypes.to_dict()
+        }
+        
+    except Exception as e:
+        return {'action': 'error', 'message': str(e)}
+
+def process_json_file(file_path):
+    """Process a JSON file."""
+    try:
+        import json
+        
+        with open(file_path, 'r') as f:
+            data = json.load(f)
+        
+        if isinstance(data, dict):
+            return {
+                'action': 'json_analysis',
+                'type': 'object',
+                'keys': list(data.keys()),
+                'key_count': len(data)
+            }
+        elif isinstance(data, list):
+            return {
+                'action': 'json_analysis',
+                'type': 'array',
+                'length': len(data),
+                'sample_items': data[:3] if len(data) > 3 else data
+            }
+        else:
+            return {
+                'action': 'json_analysis',
+                'type': type(data).__name__,
+                'value': str(data)[:100]  # Truncate long values
+            }
             
     except Exception as e:
-        siege_utilities.log_error(f"Error processing {file_path}: {e}")
-        return {'file': file_path, 'type': 'unknown', 'size': 0, 'status': 'error', 'error': str(e)}
+        return {'action': 'error', 'message': str(e)}
 
-# Process all files in a directory
-input_dir = 'input_files'
-output_dir = 'processed_files'
-
-# Create output directory
-siege_utilities.ensure_path_exists(output_dir)
-
-# Get all files
-all_files = siege_utilities.list_directory(input_dir)
-siege_utilities.log_info(f"Found {len(all_files)} files to process")
-
-# Process files in batch
-results = []
-for filename in all_files:
-    file_path = Path(input_dir) / filename
-    result = process_single_file(file_path)
-    results.append(result)
+# Run basic batch processing
+def run_basic_batch_processing(input_directory):
+    """Run basic batch processing on all files in a directory."""
     
-    # Log progress
-    if result['status'] == 'processed':
-        siege_utilities.log_info(f"✅ Processed: {filename}")
-    elif result['status'] == 'skipped':
-        siege_utilities.log_warning(f"⚠️ Skipped: {filename}")
-    else:
-        siege_utilities.log_error(f"❌ Error: {filename}")
-
-# Summary
-processed = len([r for r in results if r['status'] == 'processed'])
-skipped = len([r for r in results if r['status'] == 'skipped'])
-errors = len([r for r in results if r['status'] == 'error'])
-
-siege_utilities.log_info(f"Batch processing complete: {processed} processed, {skipped} skipped, {errors} errors")
+    print(f"🚀 Starting basic batch processing for {input_directory}")
+    
+    # Get all files
+    files = siege_utilities.list_directory(input_directory)
+    
+    if not files:
+        print("⚠️ No files found in input directory")
+        return []
+    
+    print(f"📁 Found {len(files)} files to process")
+    
+    # Process each file
+    results = []
+    for i, file_path in enumerate(files, 1):
+        print(f"📄 Processing {i}/{len(files)}: {Path(file_path).name}")
+        
+        result = process_single_file(file_path)
+        results.append(result)
+        
+        # Show progress
+        if result['status'] == 'success':
+            print(f"  ✅ Success: {result['result'].get('action', 'processed')}")
+        else:
+            print(f"  ❌ Error: {result['message']}")
+    
+    # Summary
+    successful = sum(1 for r in results if r['status'] == 'success')
+    errors = sum(1 for r in results if r['status'] == 'error')
+    skipped = sum(1 for r in results if r['status'] == 'skipped')
+    
+    print(f"\n📊 Batch Processing Summary:")
+    print(f"  Total files: {len(files)}")
+    print(f"  Successful: {successful}")
+    print(f"  Errors: {errors}")
+    print(f"  Skipped: {skipped}")
+    
+    return results
 ```
 
-### **2. Advanced Batch Processing with Parallel Execution**
+### 2. Advanced Batch Processing with Parallel Execution
 
+#### Parallel File Processing
 ```python
-import siege_utilities
+import concurrent.futures
+from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 import os
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from pathlib import Path
 
-def advanced_batch_processor(input_dir, output_dir, max_workers=4):
-    """Advanced batch processor with parallel execution"""
+def process_file_parallel(file_path, output_dir, max_workers=None):
+    """Process a single file with output to specified directory."""
+    try:
+        file_name = Path(file_path).name
+        output_path = Path(output_dir) / f"processed_{file_name}"
+        
+        # Process based on file type
+        file_extension = Path(file_path).suffix.lower()
+        
+        if file_extension == '.txt':
+            result = process_text_file_advanced(file_path, output_path)
+        elif file_extension == '.csv':
+            result = process_csv_file_advanced(file_path, output_path)
+        elif file_extension == '.json':
+            result = process_json_file_advanced(file_path, output_path)
+        else:
+            # Copy unsupported files as-is
+            siege_utilities.copy_file(file_path, output_path)
+            result = {'action': 'copied', 'message': 'Unsupported file type - copied as-is'}
+        
+        return {
+            'file': file_path,
+            'output': str(output_path),
+            'status': 'success',
+            'result': result
+        }
+        
+    except Exception as e:
+        return {
+            'file': file_path,
+            'status': 'error',
+            'message': str(e)
+        }
+
+def process_text_file_advanced(input_path, output_path):
+    """Process text file with advanced features."""
+    try:
+        # Read file content
+        with open(input_path, 'r', encoding='utf-8') as f:
+            content = f.read()
+        
+        # Apply transformations
+        processed_content = content.upper()  # Example: convert to uppercase
+        
+        # Write processed content
+        with open(output_path, 'w', encoding='utf-8') as f:
+            f.write(processed_content)
+        
+        return {
+            'action': 'text_processed',
+            'original_size': len(content),
+            'processed_size': len(processed_content),
+            'transformations': ['uppercase']
+        }
+        
+    except Exception as e:
+        return {'action': 'error', 'message': str(e)}
+
+def process_csv_file_advanced(input_path, output_path):
+    """Process CSV file with advanced features."""
+    try:
+        import pandas as pd
+        
+        # Read CSV
+        df = pd.read_csv(input_path)
+        
+        # Apply transformations
+        # Example: Add processing timestamp
+        df['processed_at'] = pd.Timestamp.now()
+        
+        # Example: Clean column names
+        df.columns = df.columns.str.lower().str.replace(' ', '_')
+        
+        # Save processed CSV
+        df.to_csv(output_path, index=False)
+        
+        return {
+            'action': 'csv_processed',
+            'original_rows': len(df),
+            'original_columns': len(df.columns),
+            'transformations': ['timestamp_added', 'columns_cleaned']
+        }
+        
+    except Exception as e:
+        return {'action': 'error', 'message': str(e)}
+
+def process_json_file_advanced(input_path, output_path):
+    """Process JSON file with advanced features."""
+    try:
+        import json
+        
+        with open(input_path, 'r') as f:
+            data = json.load(f)
+        
+        # Apply transformations
+        # Example: Add metadata
+        if isinstance(data, dict):
+            data['_metadata'] = {
+                'processed_at': str(pd.Timestamp.now()),
+                'original_file': str(input_path),
+                'transformation': 'metadata_added'
+            }
+        
+        # Save processed JSON
+        with open(output_path, 'w') as f:
+            json.dump(data, f, indent=2)
+        
+        return {
+            'action': 'json_processed',
+            'original_type': type(data).__name__,
+            'transformations': ['metadata_added']
+        }
+        
+    except Exception as e:
+        return {'action': 'error', 'message': str(e)}
+
+def run_parallel_batch_processing(input_directory, output_directory, max_workers=None):
+    """Run batch processing with parallel execution."""
     
-    # Setup
-    siege_utilities.ensure_path_exists(output_dir)
-    files = siege_utilities.list_directory(input_dir)
+    print(f"🚀 Starting parallel batch processing")
+    print(f"📁 Input: {input_directory}")
+    print(f"📁 Output: {output_directory}")
     
-    siege_utilities.log_info(f"Starting advanced batch processing of {len(files)} files with {max_workers} workers")
+    # Ensure output directory exists
+    siege_utilities.ensure_path_exists(output_directory)
+    
+    # Get all files
+    files = siege_utilities.list_directory(input_directory)
+    
+    if not files:
+        print("⚠️ No files found in input directory")
+        return []
+    
+    print(f"📄 Found {len(files)} files to process")
+    
+    # Determine optimal number of workers
+    if max_workers is None:
+        max_workers = min(os.cpu_count() or 1, len(files))
+    
+    print(f"⚡ Using {max_workers} parallel workers")
     
     # Process files in parallel
+    results = []
+    start_time = time.time()
+    
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         # Submit all tasks
         future_to_file = {
-            executor.submit(process_single_file, Path(input_dir) / filename): filename 
-            for filename in files
+            executor.submit(process_file_parallel, file_path, output_directory): file_path
+            for file_path in files
         }
         
         # Process completed tasks
-        results = []
-        for future in as_completed(future_to_file):
-            filename = future_to_file[future]
+        for i, future in enumerate(concurrent.futures.as_completed(future_to_file), 1):
+            file_path = future_to_file[future]
             try:
                 result = future.result()
                 results.append(result)
                 
-                # Log progress
-                if result['status'] == 'processed':
-                    siege_utilities.log_info(f"✅ Processed: {filename}")
-                elif result['status'] == 'skipped':
-                    siege_utilities.log_warning(f"⚠️ Skipped: {filename}")
+                # Show progress
+                print(f"📄 {i}/{len(files)}: {Path(file_path).name}")
+                if result['status'] == 'success':
+                    print(f"  ✅ Success: {result['result'].get('action', 'processed')}")
                 else:
-                    siege_utilities.log_error(f"❌ Error: {filename}")
+                    print(f"  ❌ Error: {result['message']}")
                     
             except Exception as e:
-                siege_utilities.log_error(f"❌ Exception processing {filename}: {e}")
-                results.append({
-                    'file': filename,
+                error_result = {
+                    'file': file_path,
                     'status': 'error',
-                    'error': str(e)
-                })
+                    'message': str(e)
+                }
+                results.append(error_result)
+                print(f"  ❌ Exception: {e}")
+    
+    # Summary
+    elapsed_time = time.time() - start_time
+    successful = sum(1 for r in results if r['status'] == 'success')
+    errors = sum(1 for r in results if r['status'] == 'error')
+    
+    print(f"\n📊 Parallel Batch Processing Summary:")
+    print(f"  Total files: {len(files)}")
+    print(f"  Successful: {successful}")
+    print(f"  Errors: {errors}")
+    print(f"  Time elapsed: {elapsed_time:.2f} seconds")
+    print(f"  Average time per file: {elapsed_time/len(files):.2f} seconds")
+    
+    return results
+```
+
+### 3. File Type-Specific Processing
+
+#### Image Processing Batch
+```python
+from PIL import Image
+import os
+
+def process_image_batch(input_directory, output_directory, transformations=None):
+    """Process a batch of images with specified transformations."""
+    
+    if transformations is None:
+        transformations = ['resize', 'convert_format']
+    
+    # Get image files
+    image_extensions = {'.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.webp'}
+    files = siege_utilities.list_directory(input_directory)
+    image_files = [f for f in files if Path(f).suffix.lower() in image_extensions]
+    
+    print(f"🖼️ Processing {len(image_files)} images")
+    
+    results = []
+    for image_file in image_files:
+        try:
+            result = process_single_image(image_file, output_directory, transformations)
+            results.append(result)
+        except Exception as e:
+            results.append({
+                'file': image_file,
+                'status': 'error',
+                'message': str(e)
+            })
     
     return results
 
-# Run advanced batch processing
-results = advanced_batch_processor('input_files', 'processed_files', max_workers=4)
-```
-
-### **3. File Type-Specific Processing**
-
-```python
-def process_csv_file(file_path):
-    """Process CSV files with data validation"""
-    try:
-        import pandas as pd
+def process_single_image(input_path, output_directory, transformations):
+    """Process a single image with specified transformations."""
+    
+    # Open image
+    with Image.open(input_path) as img:
+        original_size = img.size
+        original_format = img.format
         
-        # Read CSV file
-        df = pd.read_csv(file_path)
+        # Apply transformations
+        if 'resize' in transformations:
+            # Resize to max 800x800 while maintaining aspect ratio
+            img.thumbnail((800, 800), Image.Resampling.LANCZOS)
         
-        # Basic validation
-        row_count = len(df)
-        column_count = len(df.columns)
+        if 'convert_format' in transformations:
+            # Convert to JPEG for web
+            output_format = 'JPEG'
+            output_path = Path(output_directory) / f"{Path(input_path).stem}.jpg"
+        else:
+            output_format = original_format
+            output_path = Path(output_directory) / Path(input_path).name
         
-        # Check for missing values
-        missing_values = df.isnull().sum().sum()
-        
-        # Process data (example: remove duplicates)
-        df_clean = df.drop_duplicates()
-        duplicates_removed = row_count - len(df_clean)
-        
-        # Save processed file
-        output_path = Path(file_path).parent / f"processed_{Path(file_path).name}"
-        df_clean.to_csv(output_path, index=False)
+        # Save processed image
+        img.save(output_path, output_format, quality=85)
         
         return {
-            'file': file_path,
-            'type': 'csv',
-            'original_rows': row_count,
-            'processed_rows': len(df_clean),
-            'columns': column_count,
-            'missing_values': missing_values,
-            'duplicates_removed': duplicates_removed,
-            'output_file': str(output_path),
-            'status': 'processed'
+            'file': input_path,
+            'output': str(output_path),
+            'status': 'success',
+            'original_size': original_size,
+            'processed_size': img.size,
+            'format': output_format,
+            'transformations': transformations
         }
-        
-    except Exception as e:
-        siege_utilities.log_error(f"Error processing CSV {file_path}: {e}")
-        return {'file': file_path, 'type': 'csv', 'status': 'error', 'error': str(e)}
-
-def process_text_file(file_path):
-    """Process text files with content analysis"""
-    try:
-        # Read text file
-        with open(file_path, 'r', encoding='utf-8') as f:
-            content = f.read()
-        
-        # Analyze content
-        lines = content.split('\n')
-        words = content.split()
-        characters = len(content)
-        
-        # Basic text processing (example: remove empty lines)
-        non_empty_lines = [line for line in lines if line.strip()]
-        
-        # Save processed file
-        output_path = Path(file_path).parent / f"processed_{Path(file_path).name}"
-        with open(output_path, 'w', encoding='utf-8') as f:
-            f.write('\n'.join(non_empty_lines))
-        
-        return {
-            'file': file_path,
-            'type': 'text',
-            'original_lines': len(lines),
-            'processed_lines': len(non_empty_lines),
-            'words': len(words),
-            'characters': characters,
-            'output_file': str(output_path),
-            'status': 'processed'
-        }
-        
-    except Exception as e:
-        siege_utilities.log_error(f"Error processing text {file_path}: {e}")
-        return {'file': file_path, 'type': 'text', 'status': 'error', 'error': str(e)}
-
-def smart_file_processor(file_path):
-    """Smart processor that handles different file types"""
-    file_ext = Path(file_path).suffix.lower()
-    
-    if file_ext == '.csv':
-        return process_csv_file(file_path)
-    elif file_ext == '.txt':
-        return process_text_file(file_path)
-    elif file_ext in ['.json', '.xml']:
-        return process_structured_file(file_path)
-    else:
-        return {'file': file_path, 'type': file_ext, 'status': 'skipped', 'reason': 'Unsupported file type'}
 ```
 
-### **4. Progress Tracking and Reporting**
+### 4. Progress Tracking and Error Handling
 
+#### Progress Bar Implementation
 ```python
-def batch_processor_with_progress(input_dir, output_dir, file_types=None):
-    """Batch processor with detailed progress tracking"""
+from tqdm import tqdm
+import time
+
+def run_batch_with_progress(input_directory, output_directory, process_func):
+    """Run batch processing with progress bar."""
     
-    # Setup
-    siege_utilities.ensure_path_exists(output_dir)
-    files = siege_utilities.list_directory(input_dir)
+    files = siege_utilities.list_directory(input_directory)
     
-    if file_types:
-        files = [f for f in files if Path(f).suffix.lower() in file_types]
+    if not files:
+        print("⚠️ No files found")
+        return []
     
-    total_files = len(files)
-    siege_utilities.log_info(f"Starting batch processing of {total_files} files")
-    
-    # Initialize counters
-    processed = 0
-    skipped = 0
-    errors = 0
     results = []
     
-    # Process files with progress tracking
-    for i, filename in enumerate(files, 1):
-        file_path = Path(input_dir) / filename
-        
-        # Show progress
-        progress = (i / total_files) * 100
-        siege_utilities.log_info(f"Progress: {progress:.1f}% ({i}/{total_files}) - Processing {filename}")
-        
-        # Process file
-        result = smart_file_processor(file_path)
-        results.append(result)
-        
-        # Update counters
-        if result['status'] == 'processed':
-            processed += 1
-            siege_utilities.log_info(f"✅ {filename} - {result.get('type', 'unknown')}")
-        elif result['status'] == 'skipped':
-            skipped += 1
-            siege_utilities.log_warning(f"⚠️ {filename} - {result.get('reason', 'skipped')}")
-        else:
-            errors += 1
-            siege_utilities.log_error(f"❌ {filename} - {result.get('error', 'unknown error')}")
+    # Create progress bar
+    with tqdm(total=len(files), desc="Processing files", unit="file") as pbar:
+        for file_path in files:
+            try:
+                # Process file
+                result = process_func(file_path, output_directory)
+                results.append(result)
+                
+                # Update progress
+                if result['status'] == 'success':
+                    pbar.set_postfix(status="✅", file=Path(file_path).name)
+                else:
+                    pbar.set_postfix(status="❌", file=Path(file_path).name)
+                
+            except Exception as e:
+                results.append({
+                    'file': file_path,
+                    'status': 'error',
+                    'message': str(e)
+                })
+                pbar.set_postfix(status="💥", file=Path(file_path).name)
+            
+            pbar.update(1)
     
-    # Generate comprehensive report
-    report = generate_batch_report(results, input_dir, output_dir)
-    
-    return results, report
+    return results
+```
 
-def generate_batch_report(results, input_dir, output_dir):
-    """Generate comprehensive batch processing report"""
+### 5. Complete Pipeline Example
+
+#### End-to-End Batch Processing
+```python
+def run_complete_batch_pipeline():
+    """Run a complete batch processing pipeline."""
     
-    # Calculate statistics
-    total_files = len(results)
-    processed = len([r for r in results if r['status'] == 'processed'])
-    skipped = len([r for r in results if r['status'] == 'skipped'])
-    errors = len([r for r in results if r['status'] == 'error'])
-    
-    # File type breakdown
-    file_types = {}
-    for result in results:
-        file_type = result.get('type', 'unknown')
-        if file_type not in file_types:
-            file_types[file_type] = {'processed': 0, 'skipped': 0, 'errors': 0}
-        
-        status = result['status']
-        file_types[file_type][status] += 1
-    
-    # Generate report
-    report = {
-        'summary': {
-            'total_files': total_files,
-            'processed': processed,
-            'skipped': skipped,
-            'errors': errors,
-            'success_rate': (processed / total_files) * 100 if total_files > 0 else 0
-        },
-        'file_types': file_types,
-        'input_directory': input_dir,
-        'output_directory': output_dir,
-        'timestamp': siege_utilities.get_current_timestamp(),
-        'details': results
+    # Configuration
+    config = {
+        'input_directory': 'raw_data',
+        'output_directory': 'processed_data',
+        'temp_directory': 'temp_processing',
+        'log_file': 'batch_processing.log',
+        'max_workers': 4,
+        'file_types': {
+            'text': ['.txt', '.md', '.log'],
+            'data': ['.csv', '.json', '.xml'],
+            'images': ['.jpg', '.png', '.bmp']
+        }
     }
     
-    # Save report
-    report_path = Path(output_dir) / 'batch_processing_report.json'
-    siege_utilities.save_json(report, report_path)
+    print("🚀 Starting Complete Batch Processing Pipeline")
+    print("=" * 60)
     
-    return report
-```
-
-### **5. Error Handling and Recovery**
-
-```python
-def robust_batch_processor(input_dir, output_dir, max_retries=3):
-    """Robust batch processor with error handling and recovery"""
-    
-    siege_utilities.ensure_path_exists(output_dir)
-    files = siege_utilities.list_directory(input_dir)
-    
-    results = []
-    retry_queue = []
-    
-    # First pass: process all files
-    for filename in files:
-        file_path = Path(input_dir) / filename
+    try:
+        # Step 1: Setup directories
+        print("📁 Setting up directories...")
+        for directory in [config['output_directory'], config['temp_directory']]:
+            siege_utilities.ensure_path_exists(directory)
         
-        try:
-            result = smart_file_processor(file_path)
-            results.append(result)
+        # Step 2: Process by file type
+        all_results = {}
+        
+        for file_type, extensions in config['file_types'].items():
+            print(f"\n🔧 Processing {file_type} files...")
             
-            if result['status'] == 'error':
-                retry_queue.append((filename, 1))  # (filename, retry_count)
-                
-        except Exception as e:
-            siege_utilities.log_error(f"Unexpected error processing {filename}: {e}")
-            results.append({
-                'file': filename,
-                'status': 'error',
-                'error': str(e)
-            })
-            retry_queue.append((filename, 1))
-    
-    # Retry failed files
-    while retry_queue and max_retries > 0:
-        siege_utilities.log_info(f"Retrying {len(retry_queue)} failed files (attempt {max_retries})")
-        
-        current_retry_queue = retry_queue.copy()
-        retry_queue.clear()
-        
-        for filename, retry_count in current_retry_queue:
-            if retry_count >= max_retries:
-                siege_utilities.log_warning(f"Max retries reached for {filename}")
-                continue
-                
-            file_path = Path(input_dir) / filename
+            # Get files of this type
+            all_files = siege_utilities.list_directory(config['input_directory'])
+            type_files = [f for f in all_files if Path(f).suffix.lower() in extensions]
             
-            try:
-                # Wait before retry
-                import time
-                time.sleep(1)  # Simple backoff
+            if type_files:
+                print(f"  Found {len(type_files)} {file_type} files")
                 
-                result = smart_file_processor(file_path)
+                # Process based on type
+                if file_type == 'text':
+                    results = run_basic_batch_processing(config['input_directory'])
+                elif file_type == 'data':
+                    results = run_parallel_batch_processing(
+                        config['input_directory'], 
+                        config['output_directory'],
+                        config['max_workers']
+                    )
+                elif file_type == 'images':
+                    results = process_image_batch(
+                        config['input_directory'],
+                        config['output_directory']
+                    )
                 
-                # Update result in results list
-                for i, r in enumerate(results):
-                    if r['file'] == filename:
-                        results[i] = result
-                        break
-                
-                if result['status'] == 'error':
-                    retry_queue.append((filename, retry_count + 1))
-                    
-            except Exception as e:
-                siege_utilities.log_error(f"Retry {retry_count + 1} failed for {filename}: {e}")
-                retry_queue.append((filename, retry_count + 1))
+                all_results[file_type] = results
+            else:
+                print(f"  No {file_type} files found")
+                all_results[file_type] = []
         
-        max_retries -= 1
-    
-    return results
+        # Step 3: Generate summary report
+        print("\n📊 Pipeline Summary Report")
+        print("=" * 40)
+        
+        total_files = sum(len(results) for results in all_results.values())
+        total_successful = sum(
+            sum(1 for r in results if r['status'] == 'success')
+            for results in all_results.values()
+        )
+        total_errors = sum(
+            sum(1 for r in results if r['status'] == 'error')
+            for results in all_results.values()
+        )
+        
+        print(f"Total files processed: {total_files}")
+        print(f"Successful: {total_successful}")
+        print(f"Errors: {total_errors}")
+        print(f"Success rate: {(total_successful/total_files)*100:.1f}%")
+        
+        # Step 4: Cleanup
+        print("\n🧹 Cleaning up temporary files...")
+        if siege_utilities.file_exists(config['temp_directory']):
+            siege_utilities.remove_tree(config['temp_directory'])
+        
+        print("✅ Batch processing pipeline completed successfully!")
+        return all_results
+        
+    except Exception as e:
+        print(f"❌ Pipeline failed: {e}")
+        return None
+
+# Run the complete pipeline
+if __name__ == "__main__":
+    results = run_complete_batch_pipeline()
 ```
 
-## 📊 **Expected Output**
+## Expected Output
 
 ```
-2024-01-15 10:30:00 - Starting batch processing operations
-2024-01-15 10:30:01 - Found 25 files to process
-2024-01-15 10:30:01 - Progress: 4.0% (1/25) - Processing data_2024_01.csv
-2024-01-15 10:30:01 - ✅ data_2024_01.csv - csv
-2024-01-15 10:30:01 - Progress: 8.0% (2/25) - Processing report_2024_01.txt
-2024-01-15 10:30:01 - ✅ report_2024_01.txt - text
-2024-01-15 10:30:01 - Progress: 12.0% (3/25) - Processing config.json
-2024-01-15 10:30:01 - ⚠️ config.json - Unsupported file type
+🚀 Starting Complete Batch Processing Pipeline
+============================================================
+📁 Setting up directories...
+
+🔧 Processing text files...
+  Found 15 text files
+📄 Processing 1/15: log_20240813.txt
+  ✅ Success: text_analysis
+📄 Processing 2/15: error_report.txt
+  ✅ Success: text_analysis
 ...
-2024-01-15 10:30:05 - Batch processing complete: 20 processed, 3 skipped, 2 errors
-2024-01-15 10:30:05 - Generated batch processing report: processed_files/batch_processing_report.json
+
+🔧 Processing data files...
+  Found 8 data files
+📄 1/8: sales_data.csv
+  ✅ Success: csv_processed
+📄 2/8: user_analytics.json
+  ✅ Success: json_processed
+...
+
+🔧 Processing images...
+  Found 23 images
+🖼️ Processing 23 images
+
+📊 Pipeline Summary Report
+========================================
+Total files processed: 46
+Successful: 44
+Errors: 2
+Success rate: 95.7%
+
+🧹 Cleaning up temporary files...
+✅ Batch processing pipeline completed successfully!
 ```
 
-## 🔧 **Configuration Options**
+## Configuration Options
 
-### **File Type Filters**
+### Batch Processing Configuration
+```yaml
+batch_processing:
+  input_directory: "raw_data"
+  output_directory: "processed_data"
+  temp_directory: "temp_processing"
+  max_workers: 4
+  file_types:
+    text: [".txt", ".md", ".log"]
+    data: [".csv", ".json", ".xml"]
+    images: [".jpg", ".png", ".bmp"]
+  transformations:
+    text: ["uppercase", "line_count"]
+    csv: ["timestamp", "clean_columns"]
+    json: ["metadata", "format"]
+  error_handling:
+    continue_on_error: true
+    log_errors: true
+    retry_failed: false
+```
+
+### Performance Configuration
 ```python
-# Process only specific file types
-file_types = ['.csv', '.txt', '.json']
-results = batch_processor_with_progress('input_files', 'processed_files', file_types)
+performance_config = {
+    'max_workers': min(os.cpu_count() or 1, 8),  # Max 8 workers
+    'chunk_size': 100,  # Process files in chunks
+    'memory_limit': '2GB',  # Memory limit for large files
+    'timeout': 300,  # 5 minute timeout per file
+    'retry_attempts': 3
+}
 ```
 
-### **Parallel Processing**
+## Troubleshooting
+
+### Common Issues
+
+1. **Memory Issues**
+   - Process files in smaller chunks
+   - Use streaming for large files
+   - Implement memory monitoring
+
+2. **File Permission Errors**
+   - Check read/write permissions
+   - Ensure output directory exists
+   - Handle locked files gracefully
+
+3. **Performance Issues**
+   - Adjust number of workers
+   - Use appropriate file processing methods
+   - Implement caching where possible
+
+### Error Handling Best Practices
 ```python
-# Adjust worker count based on system resources
-max_workers = min(8, os.cpu_count())  # Use up to 8 workers or CPU count
-results = advanced_batch_processor('input_files', 'processed_files', max_workers)
+def robust_file_processing(file_path, output_path):
+    """Robust file processing with comprehensive error handling."""
+    
+    try:
+        # Check file accessibility
+        if not siege_utilities.file_exists(file_path):
+            raise FileNotFoundError(f"File not found: {file_path}")
+        
+        # Check file size
+        file_size = siege_utilities.get_file_size(file_path)
+        if file_size > 100 * 1024 * 1024:  # 100MB limit
+            raise ValueError(f"File too large: {file_size} bytes")
+        
+        # Process file
+        result = process_file(file_path, output_path)
+        
+        # Verify output
+        if not siege_utilities.file_exists(output_path):
+            raise RuntimeError("Output file not created")
+        
+        return result
+        
+    except FileNotFoundError as e:
+        siege_utilities.log_error(f"File not found: {e}")
+        return {'status': 'error', 'type': 'file_not_found', 'message': str(e)}
+        
+    except PermissionError as e:
+        siege_utilities.log_error(f"Permission denied: {e}")
+        return {'status': 'error', 'type': 'permission_denied', 'message': str(e)}
+        
+    except Exception as e:
+        siege_utilities.log_error(f"Unexpected error: {e}")
+        return {'status': 'error', 'type': 'unexpected', 'message': str(e)}
 ```
 
-### **Error Handling**
-```python
-# Configure retry behavior
-max_retries = 3
-results = robust_batch_processor('input_files', 'processed_files', max_retries)
-```
-
-## 🚨 **Troubleshooting**
-
-### **Common Issues**
-
-1. **📁 Directory Permissions**: Ensure write access to output directory
-2. **💾 Disk Space**: Check available disk space for processed files
-3. **🔒 File Locks**: Some files may be locked by other processes
-4. **⏱️ Timeouts**: Large files may need longer processing time
-
-### **Performance Tips**
-
-- **⚡ Parallel Processing**: Use ThreadPoolExecutor for I/O-bound operations
-- **💾 Memory Management**: Process large files in chunks
-- **📊 Progress Tracking**: Monitor progress for long-running operations
-- **🔄 Incremental Processing**: Process only new or changed files
-
-### **Best Practices**
-
-- **📝 Logging**: Always log operations for debugging and monitoring
-- **🛡️ Error Handling**: Implement comprehensive error handling
-- **📊 Reporting**: Generate detailed reports for quality assurance
-- **🔄 Recovery**: Implement retry mechanisms for transient failures
-- **📁 Organization**: Use consistent naming conventions for output files
-
-## 🚀 **Next Steps**
+## Next Steps
 
 After mastering batch processing:
 
-- **[Data Validation](Data-Validation.md)** - Validate processed data quality
-- **[Automation](Automation-Guide.md)** - Automate batch processing workflows
-- **[Performance Optimization](Performance-Optimization.md)** - Optimize processing speed
-- **[Monitoring](Monitoring-Guide.md)** - Monitor batch processing operations
+- **Performance Optimization**: Implement caching and streaming
+- **Monitoring**: Add real-time progress tracking
+- **Scheduling**: Set up automated batch processing
+- **Integration**: Connect with other data pipelines
 
-## 🔗 **Related Recipes**
+## Related Recipes
 
-- **[File Operations](File-Operations.md)** - Basic file handling operations
-- **[Data Processing](Data-Processing.md)** - Process and transform data
-- **[Error Handling](Error-Handling.md)** - Comprehensive error management
-- **[Performance Optimization](Performance-Optimization.md)** - Optimize processing workflows
-
----
-
-<div align="center">
-
-**Ready to process files efficiently?** 📁
-
-**[Next: Data Validation](Data-Validation.md)** → **[Automation Guide](Automation-Guide.md)**
-
-</div>
+- **[Basic Setup](Basic-Setup)** - Configure Siege Utilities for batch processing
+- **[File Operations](File-Operations)** - Master individual file operations
+- **[Comprehensive Reporting](Comprehensive-Reporting)** - Generate processing reports
+- **[Analytics Integration](Analytics-Integration)** - Process analytics data in batches
