@@ -1,375 +1,201 @@
-# 🚀 Getting Started with Siege Utilities
+# Getting Started
 
-<div align="center">
+## Installation Tiers
 
-![Quick Start](https://img.shields.io/badge/Quick_Start-5_Minutes-blue)
-![Modern Python](https://img.shields.io/badge/Python-Modern_Patterns-brightgreen)
-![Zero Config](https://img.shields.io/badge/Setup-Zero_Configuration-green)
+siege_utilities has a small core and optional dependency groups. Install only what you need.
 
-**Get up and running in minutes!** ⚡
-
-</div>
-
----
-
-## 🎯 **What You'll Learn**
-
-By the end of this guide, you'll be able to:
-- ✅ Install and configure Siege Utilities
-- ✅ Import and use any of the 1147+ functions
-- ✅ Understand the auto-discovery system
-- ✅ Run your first spatial analysis
-- ✅ Generate professional reports and maps
-
-## 📦 **Installation**
-
-### **Basic Installation**
+### Core (minimal)
 
 ```bash
-# Install the core package
-pip install siege-utilities
-
-# Verify installation
-python -c "import siege_utilities; print('✅ Installed successfully!')"
-```
-
-### **Installation with Extras**
-
-```bash
-# With distributed computing support (Spark, HDFS)
-pip install siege-utilities[distributed]
-
-# With geospatial support (GeoPandas, Shapely)
-pip install siege-utilities[geo]
-
-# With development tools (testing, linting)
-pip install siege-utilities[dev]
-
-# Full installation with all optional dependencies
-pip install siege-utilities[distributed,geo,dev]
-```
-
-### **Development Installation**
-
-```bash
-# Clone the repository
-git clone https://github.com/siege-analytics/siege_utilities.git
-cd siege_utilities
-
-# Install in development mode
-pip install -e ".[distributed,geo,dev]"
-```
-
-## 🚀 **Your First Steps**
-
-### **1. Basic Import and Usage**
-
-```python
-import siege_utilities
-
-# All 500+ functions are immediately available!
-siege_utilities.log_info("🚀 Siege Utilities loaded successfully!")
-
-# Check what's available
-info = siege_utilities.get_package_info()
-print(f"Available functions: {info['total_functions']}")
-print(f"Loaded modules: {info['total_modules']}")
-```
-
-### **2. Your First File Operation**
-
-```python
-import siege_utilities
-
-# Create a directory (no import needed!)
-siege_utilities.ensure_path_exists("my_project/data")
-
-# Write some data
-siege_utilities.touch_file("my_project/data/sample.txt")
-
-# Check if it exists
-if siege_utilities.file_exists("my_project/data/sample.txt"):
-    print("✅ File created successfully!")
-```
-
-### **3. Your First Map**
-
-```python
-import siege_utilities
-import pandas as pd
-
-# Create sample data
-data = pd.DataFrame({
-    'state': ['CA', 'NY', 'TX', 'FL'],
-    'value': [100, 200, 150, 300],
-    'category': ['A', 'B', 'A', 'C']
-})
-
-# Generate a choropleth map (no import needed!)
-map_image = siege_utilities.create_choropleth_map(
-    data=data,
-    location_column='state',
-    value_column='value',
-    map_type='choropleth',
-    title='Sample US States Map'
-)
-
-print("🗺️ Map generated successfully!")
-```
-
-## 🔍 **Understanding Auto-Discovery**
-
-### **How It Works**
-
-Siege Utilities uses a **revolutionary auto-discovery system** that makes all functions available everywhere:
-
-```python
-# Traditional approach - lots of imports needed
-from package.module1 import function_a
-from package.module2 import function_b
-from package.core.logging import log_info
-
-def my_function():
-    log_info("Starting process")
-    result_a = function_a()
-    result_b = function_b()
-
-# Siege Utilities approach - everything just works!
-import siege_utilities
-
-def my_function():
-    siege_utilities.log_info("Starting process")      # Available everywhere
-    result_a = siege_utilities.function_a()           # Available everywhere
-    result_b = siege_utilities.function_b()           # Available everywhere
-```
-
-### **The Magic Behind the Scenes**
-
-1. **Phase 1**: Bootstrap core logging system
-2. **Phase 2**: Import modules in dependency order
-3. **Phase 3**: Auto-discover all `.py` files and subpackages
-4. **Phase 4**: Inject all functions into all modules (mutual availability)
-5. **Phase 5**: Provide comprehensive diagnostics
-
-**Result**: 500+ functions accessible from anywhere with zero imports!
-
-## 🗺️ **Your First Spatial Analysis**
-
-### **1. Download Census Data**
-
-```python
-import siege_utilities
-
-# Download US state boundaries from Census Bureau
-states_gdf = siege_utilities.get_census_boundaries(
-    geography='state',
-    year=2020
-)
-
-print(f"✅ Downloaded {len(states_gdf)} states")
-print(f"Columns: {list(states_gdf.columns)}")
-```
-
-### **2. Create a Professional Map**
-
-```python
-# Generate a professional choropleth map
-map_image = siege_utilities.create_choropleth_map(
-    data=states_gdf,
-    location_column='NAME',
-    value_column='ALAND',  # Land area
-    map_type='choropleth',
-    title='US States by Land Area',
-    color_scheme='Blues',
-    classification_method='quantiles'
-)
-
-print("🗺️ Professional map created!")
-```
-
-### **3. Generate a Report**
-
-```python
-# Create a professional PDF report
-report = siege_utilities.create_analytics_report(
-    title="US States Analysis",
-    charts=[map_image],
-    data_summary="Analysis of US states by land area",
-    insights=[
-        "Alaska has the largest land area",
-        "Rhode Island has the smallest land area",
-        "Land area varies significantly across states"
-    ],
-    recommendations=[
-        "Consider population density for better context",
-        "Include economic indicators for comprehensive analysis"
-    ]
-)
-
-print("📊 Professional report generated!")
-```
-
-## 🔧 **Configuration Setup**
-
-### **1. User Configuration**
-
-Create a configuration file to customize your experience:
-
-```python
-import siege_utilities
-
-# Set up user configuration
-config = siege_utilities.create_user_config(
-    username="your_name",
-    email="your_email@example.com",
-    github_login="your_github",
-    default_download_directory="~/Downloads/siege_data",
-    api_keys={
-        'census': 'your_census_api_key',
-        'google_analytics': 'your_ga_key'
-    }
-)
-
-# Save configuration
-siege_utilities.save_user_config(config)
-print("✅ Configuration saved!")
-```
-
-### **2. Client Branding**
-
-Set up professional client branding:
-
-```python
-# Create client profile with branding
-client = siege_utilities.create_client_profile(
-    name="Acme Corporation",
-    client_id="ACME001",
-    contact_info={
-        "primary_contact": "John Doe",
-        "email": "john@acme.com",
-        "phone": "+1-555-0123"
-    },
-    branding={
-        "primary_color": "#1f77b4",
-        "secondary_color": "#ff7f0e",
-        "logo_path": "path/to/logo.png",
-        "font_family": "Arial"
-    }
-)
-
-# Save client profile
-siege_utilities.save_client_profile(client)
-print("✅ Client profile created!")
-```
-
-## 🧪 **Testing Your Setup**
-
-### **1. Run Quick Tests**
-
-```bash
-# Quick validation of all tests
-python -m pytest tests/ --tb=short -q
-
-# Expected output: 158 tests passing
-```
-
-### **2. Check Package Health**
-
-```python
-import siege_utilities
-
-# Comprehensive package diagnostics
-info = siege_utilities.get_package_info()
-print(f"Total functions: {info['total_functions']}")
-print(f"Loaded modules: {info['total_modules']}")
-print(f"Failed imports: {len(info['failed_imports'])}")
-
-# Check dependencies
-deps = siege_utilities.check_dependencies()
-print(f"PySpark available: {deps['pyspark']}")
-print(f"GeoPandas available: {deps['geopandas']}")
-```
-
-### **3. Test Core Functionality**
-
-```python
-# Test logging
-siege_utilities.log_info("Test message")
-siege_utilities.log_warning("Test warning")
-siege_utilities.log_error("Test error")
-
-# Test file operations
-siege_utilities.ensure_path_exists("test_dir")
-siege_utilities.touch_file("test_dir/test.txt")
-assert siege_utilities.file_exists("test_dir/test.txt")
-
-# Clean up
-siege_utilities.remove_tree("test_dir")
-print("✅ Core functionality tests passed!")
-```
-
-## 🚨 **Troubleshooting**
-
-### **Common Issues**
-
-#### **Import Errors**
-```bash
-# If you get import errors, check your Python environment
-python --version
-pip list | grep siege
-
-# Reinstall if needed
-pip uninstall siege-utilities
 pip install siege-utilities
 ```
 
-#### **Missing Dependencies**
-```bash
-# Install missing optional dependencies
-pip install geopandas shapely folium plotly
+Gives you: configuration, file operations, logging, string utilities, reference data lookups. Dependencies are just `pyyaml`, `requests`, `tqdm`, and `pydantic`.
 
-# Or install with extras
-pip install siege-utilities[geo]
+### Core + Data
+
+```bash
+pip install "siege-utilities[data]"
 ```
 
-#### **Permission Issues**
-```bash
-# If you get permission errors on file operations
-# Check your current working directory and permissions
-pwd
-ls -la
+Adds pandas, numpy, openpyxl, pyarrow, scipy. Enough for tabular work without any geospatial dependencies.
 
-# Create directories in user space
-mkdir -p ~/siege_workspace
-cd ~/siege_workspace
+### Geo (recommended for most users)
+
+```bash
+pip install "siege-utilities[geo]"
 ```
 
-### **Getting Help**
+Adds the full OSGeo stack: geopandas, shapely, pyproj, fiona, GDAL, geopy, rtree, mapclassify, tobler, censusgeocode, and more. This is the gravitational center of the library -- most workflows start here.
 
-- **GitHub Issues**: [Report bugs](https://github.com/siege-analytics/siege_utilities/issues)
-- **Documentation**: [Full API docs](https://siege-analytics.github.io/siege_utilities/)
-- **Discussions**: [Community help](https://github.com/siege-analytics/siege_utilities/discussions)
+**Note:** The `geo` extra requires GDAL C libraries to be installed on your system. On macOS: `brew install gdal`. On Ubuntu: `apt install gdal-bin libgdal-dev`. If you cannot install GDAL (Databricks, Lambda), see the [[Databricks Guide]] for alternative paths.
 
-## 🎯 **Next Steps**
+### Geo-lite (no GDAL)
 
-Now that you're up and running, explore these areas:
+If you need geospatial basics but cannot install GDAL:
 
-1. **[File Operations](File-Operations)** - Master file handling and management
-2. **[Mapping & Visualization](Mapping-Visualization)** - Create stunning maps and charts
-3. **[Report Generation](Report-Generation)** - Generate professional reports and presentations
-4. **[Spatial Data](Spatial-Data)** - Work with Census, Government, and OSM data
-5. **[Testing Guide](Testing-Guide)** - Learn our comprehensive testing approach
+```bash
+pip install "siege-utilities[data]" geopandas shapely pyproj
+```
 
-## 🎉 **Congratulations!**
+This skips GDAL and Fiona but gives you enough for in-memory geometry work. You will not be able to read Shapefiles directly (use GeoParquet or GeoJSON instead).
 
-You've successfully set up Siege Utilities and are ready to unlock the power of **1147+ functions** for data engineering, analytics, and spatial intelligence!
+### GeoDjango
 
----
+```bash
+pip install "siege-utilities[geodjango]"
+```
 
-<div align="center">
+Adds Django, DRF, DRF-GIS, and psycopg2 for building spatial APIs backed by PostGIS.
 
-**Ready to explore?** 🚀
+### Full Installation
 
-**[Next: Core Functions](Core-Functions)** → **[File Operations](File-Operations)** → **[Mapping & Visualization](Mapping-Visualization)**
+```bash
+pip install "siege-utilities[all]"
+```
 
-</div>
+Everything except dev tools. Use this for a workstation where disk space is not a concern.
+
+### Development
+
+```bash
+pip install "siege-utilities[dev]"
+```
+
+Adds pytest, hypothesis, black, flake8, bandit, and notebook testing tools.
+
+## Verify Your Install
+
+```python
+import siege_utilities as su
+
+# If you installed [geo]:
+from siege_utilities.geo.crs import get_default_crs
+print(f"Default CRS: {get_default_crs()}")  # EPSG:4326
+```
+
+If this raises `ImportError`, the geospatial dependencies are not installed. The error message will tell you which package is missing and how to install it.
+
+## Your First Composition Chain
+
+This walkthrough runs through the canonical chain: geocode an address, get its GEOID, fetch the boundary, and display it.
+
+### Step 1: Geocode an address
+
+The library provides two geocoding paths. Nominatim (OpenStreetMap) works for any address worldwide. The Census Bureau geocoder returns FIPS codes directly for US addresses.
+
+```python
+import json
+from siege_utilities.geo.geocoding import use_nominatim_geocoder
+
+# Nominatim geocoding -- returns JSON with lat/lng
+result = use_nominatim_geocoder("1600 Pennsylvania Ave, Washington, DC")
+if result:
+    coords = json.loads(result)
+    print(f"Lat: {coords['nominatim_lat']}, Lng: {coords['nominatim_lng']}")
+```
+
+For US addresses where you need FIPS codes (state, county, tract, block):
+
+```python
+from siege_utilities.geo.providers.census_geocoder import geocode_single
+
+result = geocode_single(
+    street="1600 Pennsylvania Ave NW",
+    city="Washington",
+    state="DC",
+    zipcode="20500",
+)
+if result.matched:
+    print(f"State FIPS: {result.state_fips}")
+    print(f"County FIPS: {result.county_fips}")
+    print(f"Tract: {result.tract}")
+```
+
+### Step 2: Work with GEOIDs
+
+GEOIDs are hierarchical Census identifiers. The library normalizes and validates them:
+
+```python
+from siege_utilities.geo.geoid_utils import normalize_geoid, parse_geoid
+
+# Normalize a GEOID that lost its leading zero
+geoid = normalize_geoid("6037", "county")  # Returns "06037"
+
+# Parse a GEOID into its components
+components = parse_geoid("06037101100", "tract")
+# {'state': '06', 'county': '037', 'tract': '101100'}
+```
+
+### Step 3: Fetch boundaries
+
+```python
+from siege_utilities.geo.providers.boundary_providers import resolve_boundary_provider
+
+# The provider factory selects Census TIGER for US, GADM for international
+provider = resolve_boundary_provider("US")
+gdf = provider.get_boundary("county", identifier="06")  # California counties
+
+print(f"Found {len(gdf)} counties")
+print(gdf.columns.tolist())
+```
+
+### Step 4: Put it together
+
+```python
+# Geocode -> GEOID -> boundary -> display
+from siege_utilities.geo.providers.census_geocoder import geocode_single
+from siege_utilities.geo.geoid_utils import construct_geoid
+from siege_utilities.geo.providers.boundary_providers import resolve_boundary_provider
+
+result = geocode_single("350 Fifth Ave", "New York", "NY", "10118")
+if result.matched:
+    county_geoid = construct_geoid(
+        state=result.state_fips,
+        county=result.county_fips,
+        geography="county",
+    )
+    print(f"County GEOID: {county_geoid}")  # 36061 (New York County)
+
+    provider = resolve_boundary_provider("US")
+    gdf = provider.get_boundary("county", identifier=result.state_fips)
+    my_county = gdf[gdf["GEOID"] == county_geoid]
+    print(f"County name: {my_county.iloc[0]['NAME']}")
+```
+
+## What to Read Next
+
+- **[[Geocoding and Boundaries]]** -- deeper coverage of geocoding providers, batch geocoding, CRS management
+- **[[Census Data Guide]]** -- understanding Census data products and how to use them
+- **[[Engine Guide]]** -- running your analysis at different scales
+- **[[Credential Setup]]** -- configuring API keys and secrets before calling external services
+
+## Troubleshooting
+
+### ImportError on first use
+
+The library uses PEP 562 lazy loading. Import errors surface when you first access a name, not at module import time. The error message tells you which optional dependency is missing:
+
+```
+ImportError: pyproj is required for reproject_geom.
+Install with: pip install 'siege-utilities[geo]'
+```
+
+Follow the install instruction in the error. Do not catch and swallow these errors -- they are telling you something you need to fix.
+
+### GDAL not found
+
+If you see errors about GDAL/OGR, the C libraries are not installed:
+
+```bash
+# macOS
+brew install gdal
+
+# Ubuntu/Debian
+sudo apt install gdal-bin libgdal-dev
+
+# Then reinstall the Python bindings
+pip install --force-reinstall "siege-utilities[geo]"
+```
+
+If you cannot install GDAL (serverless, Databricks), see [[Databricks Guide]] for GDAL-free spatial paths using Sedona or DuckDB-spatial.
