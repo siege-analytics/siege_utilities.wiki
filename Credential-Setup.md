@@ -33,16 +33,16 @@ The simplest setup. Set variables before running your code:
 
 ```bash
 # Database credentials
-export SIEGE_POSTGRES_PASSWORD="your-password"
-export SIEGE_POSTGRES_HOST="localhost"
+export POSTGRES_PASSWORD="your-password"
+export POSTGRES_HOST="localhost"
 
 # API keys
-export SIEGE_CENSUS_API_KEY="your-census-key"
+export CENSUS_API_KEY="your-census-key"
 export GOOGLE_ANALYTICS_CLIENT_ID="your-client-id"
 export GOOGLE_ANALYTICS_CLIENT_SECRET="your-client-secret"
 ```
 
-The credential manager constructs environment variable names from the service and field names, trying several conventions (uppercase, prefixed with `SIEGE_`, etc.).
+The credential manager constructs environment variable names from the service and field names, trying `{SERVICE}_{FIELD}`, `{SERVICE}_{USERNAME}_{FIELD}`, and `{FIELD}_{SERVICE}` (all uppercased). For service `postgres` and field `password` it looks for `POSTGRES_PASSWORD`; there is no `SIEGE_` prefix.
 
 ## 1Password CLI Integration
 
@@ -86,13 +86,19 @@ api_key = cm.get_credential(
 
 ## siege_zsh Integration
 
-If you use `siege_zsh` (the Siege Analytics shell environment), credentials are set up automatically in your shell. siege_utilities detects and leverages these conventions:
+`siege_zsh` is the Siege Analytics shell environment, and it is a *reference*
+setup, not a runtime dependency. siege_utilities does not special-case or detect
+it. What siege_zsh does is pre-populate the things the credential manager already
+reads:
 
-- Environment variables are pre-populated by `siege_zsh` shell functions
-- 1Password CLI is configured and authenticated
-- Credential file paths follow the `siege_zsh` directory layout
+- Environment variables are exported by `siege_zsh` shell functions
+- The 1Password CLI is configured and authenticated
+- Credential files are placed where the manager looks for them
 
-Code detects `siege_zsh` conventions but does not hard-fail without them. The graceful degradation path (falling back to env vars or prompts) works without `siege_zsh`.
+Because the credential manager just reads env vars, `op` state, and credential
+files, it behaves identically with or without siege_zsh. There is no siege_zsh
+code path in the library -- the fallback to env vars or prompts is the same
+either way.
 
 ## Local Credential Files
 
@@ -134,14 +140,17 @@ from siege_utilities.databricks.secrets import (
     ensure_secret_scope,
     runtime_secret_exists,
 )
+from siege_utilities.databricks.auth import get_workspace_client
 
-# Ensure the scope exists
-ensure_secret_scope("siege-analytics")
+wc = get_workspace_client()
 
-# Store a secret
-put_secret("siege-analytics", "census-api-key", "your-key")
+# Ensure the scope exists (the workspace client is required)
+ensure_secret_scope("siege-analytics", wc)
 
-# Retrieve it
+# Store a secret (scope, key, value, workspace_client)
+put_secret("siege-analytics", "census-api-key", "your-key", wc)
+
+# Retrieve it (runtime read; no client needed inside a Databricks job)
 api_key = get_runtime_secret("siege-analytics", "census-api-key")
 ```
 
@@ -167,15 +176,21 @@ store_ga_credentials_from_file("/path/to/client_secrets.json")
 creds = get_ga_credentials()
 
 # Or pull from 1Password directly
-sa_creds = get_google_service_account_from_1password(item_name="GA Service Account")
-oauth_creds = get_google_oauth_from_1password(item_name="GA OAuth")
+sa_creds = get_google_service_account_from_1password(item_title="GA Service Account")
+oauth_creds = get_google_oauth_from_1password(item_title="GA OAuth")
 
 # Create a temporary file from 1Password credentials (useful for libraries
-# that require a file path rather than a dict)
-with create_temporary_service_account_file(sa_creds) as tmp_path:
-    # tmp_path is a temporary file containing the JSON credentials
-    # It is cleaned up when the context manager exits
+# that require a file path rather than a dict). This returns a plain path
+# string and does NOT clean up after itself -- the file holds an unencrypted
+# private key, so you must delete it yourself when done.
+import os
+
+tmp_path = create_temporary_service_account_file(sa_creds)
+try:
+    # ... hand tmp_path to the library that needs a file path ...
     pass
+finally:
+    os.unlink(tmp_path)   # do not leave the service-account key on disk
 ```
 
 ## Checking Credential Status

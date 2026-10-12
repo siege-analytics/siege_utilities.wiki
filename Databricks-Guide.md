@@ -152,11 +152,15 @@ from siege_utilities.databricks.secrets import (
     runtime_secret_exists,
 )
 
-# Create a scope if it does not exist
-ensure_secret_scope("siege-analytics")
+from siege_utilities.databricks.auth import get_workspace_client
 
-# Store and retrieve secrets
-put_secret("siege-analytics", "census-api-key", "your-key-here")
+wc = get_workspace_client()
+
+# Create a scope if it does not exist (the workspace client is required)
+ensure_secret_scope("siege-analytics", wc)
+
+# Store and retrieve secrets (put_secret takes scope, key, value, workspace_client)
+put_secret("siege-analytics", "census-api-key", "your-key-here", wc)
 api_key = get_runtime_secret("siege-analytics", "census-api-key")
 
 # Check existence without retrieving
@@ -169,8 +173,9 @@ if runtime_secret_exists("siege-analytics", "census-api-key"):
 ```python
 from siege_utilities.databricks.session import get_active_spark_session, get_dbutils
 
-# Get the active Spark session (creates one if needed)
-spark = get_active_spark_session()
+# Get the active Spark session. By default it returns the existing session and
+# does NOT create one; pass create_if_missing=True to build one when absent.
+spark = get_active_spark_session(create_if_missing=True)
 
 # Get dbutils for DBFS, widgets, secrets
 dbutils = get_dbutils()
@@ -189,14 +194,17 @@ from siege_utilities.databricks import (
     build_schema_and_table_sync_sql,
 )
 
-# Build a JDBC URL for external database access
-jdbc_url = build_jdbc_url(host="db.example.com", port=5432, database="analytics")
+# Build a JDBC URL for external database access (the db param is `dbname`)
+jdbc_url = build_jdbc_url(host="db.example.com", dbname="analytics", port=5432)
 
-# Generate SQL for foreign table federation
+# Generate SQL for foreign table federation. connection_name and source_schema
+# are required (the Unity Catalog connection and the schema on the source DB).
 sql = build_foreign_table_sql(
     catalog="external_pg",
     schema="public",
     table="voter_rolls",
+    connection_name="pg_conn",
+    source_schema="public",
 )
 ```
 
@@ -206,8 +214,10 @@ sql = build_foreign_table_sql(
 from siege_utilities.databricks import build_databricks_run_url
 
 # Construct a run URL for linking in notifications/logs
-run_url = build_databricks_run_url(workspace_url="https://adb-xxx.azuredatabricks.net",
-                                     run_id="12345")
+# (host, workspace_id, run_id)
+run_url = build_databricks_run_url(host="https://adb-xxx.azuredatabricks.net",
+                                   workspace_id="<org-id>",
+                                   run_id="12345")
 ```
 
 ## Choosing Your Spatial Strategy

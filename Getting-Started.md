@@ -10,7 +10,7 @@ siege_utilities has a small core and optional dependency groups. Install only wh
 pip install siege-utilities
 ```
 
-Gives you: configuration, file operations, logging, string utilities, reference data lookups. Dependencies are just `pyyaml`, `requests`, `tqdm`, and `pydantic`.
+Gives you: configuration, file operations, logging, string utilities, reference data lookups. Core dependencies are `pyyaml`, `requests`, `httpx`, `tqdm`, and `pydantic`.
 
 ### Core + Data
 
@@ -18,7 +18,7 @@ Gives you: configuration, file operations, logging, string utilities, reference 
 pip install "siege-utilities[data]"
 ```
 
-Adds pandas, numpy, openpyxl, pyarrow, scipy. Enough for tabular work without any geospatial dependencies.
+Adds pandas, numpy, openpyxl, pyarrow, scipy, and faker. Enough for tabular work without any geospatial dependencies. Note that `pandas` is capped `>=2.0,<3.0` (pandas 3.0's Arrow-backed default string dtype is not yet stable on the current native stack).
 
 ### Geo (recommended for most users)
 
@@ -26,19 +26,16 @@ Adds pandas, numpy, openpyxl, pyarrow, scipy. Enough for tabular work without an
 pip install "siege-utilities[geo]"
 ```
 
-Adds the full OSGeo stack: geopandas, shapely, pyproj, fiona, GDAL, geopy, rtree, mapclassify, tobler, censusgeocode, and more. This is the gravitational center of the library -- most workflows start here.
+Adds the pure-Python geo stack: geopandas, shapely, pyproj, geopy, rtree, mapclassify, tobler, censusgeocode, and more. This is the gravitational center of the library -- most workflows start here, and it installs cleanly without any system C libraries.
 
-**Note:** The `geo` extra requires GDAL C libraries to be installed on your system. On macOS: `brew install gdal`. On Ubuntu: `apt install gdal-bin libgdal-dev`. If you cannot install GDAL (Databricks, Lambda), see the [[Databricks Guide]] for alternative paths.
-
-### Geo-lite (no GDAL)
-
-If you need geospatial basics but cannot install GDAL:
+**Note:** GDAL is deliberately NOT part of `[geo]` -- `[geo]` is pure-Python by design so it installs on Databricks, Lambda, and locked-down environments. If you specifically need GDAL bindings (for example to read Shapefiles directly), install the separate `gdal` extra, version-matched to your system GDAL:
 
 ```bash
-pip install "siege-utilities[data]" geopandas shapely pyproj
+pip install "siege-utilities[geo]"
+pip install "gdal==$(gdal-config --version)"   # requires system GDAL: brew install gdal / apt install gdal-bin libgdal-dev
 ```
 
-This skips GDAL and Fiona but gives you enough for in-memory geometry work. You will not be able to read Shapefiles directly (use GeoParquet or GeoJSON instead).
+Without GDAL you can still do in-memory geometry work; read GeoParquet or GeoJSON instead of Shapefiles. See the [[Databricks Guide]] for managed-environment paths.
 
 ### GeoDjango
 
@@ -46,7 +43,7 @@ This skips GDAL and Fiona but gives you enough for in-memory geometry work. You 
 pip install "siege-utilities[geodjango]"
 ```
 
-Adds Django, DRF, DRF-GIS, and psycopg2 for building spatial APIs backed by PostGIS.
+Adds Django, DRF, DRF-GIS, and psycopg2-binary for building spatial APIs backed by PostGIS.
 
 ### Full Installation
 

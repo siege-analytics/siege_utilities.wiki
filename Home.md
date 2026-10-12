@@ -20,11 +20,14 @@ siege_utilities encodes **domain expertise** -- what data exists, where it lives
 
 ## Key Properties
 
-- **29 packages, ~3,400 tests** -- Python 3.11+, AGPL-3.0 license
+- **29 packages, broad test suite with enforced error-path coverage** -- Python 3.11+ (3.13 is a blocking CI gate, 3.14 runs non-blocking), AGPL-3.0-or-commercial license
 - **Engine-agnostic DataFrames** -- same analysis on pandas, DuckDB, Spark+Sedona, or PostGIS without rewriting
 - **Pluggable providers** -- boundary sources, geocoders, and data connectors share contracts (same return shape, same failure modes)
+- **Errors are never data** -- a failure raises or returns a documented sentinel; nothing hands back an empty frame that a caller mistakes for "no results"
 - **Temporal awareness is first-class** -- redistricting plans have effective dates, Census data has vintages, survey data has waves. Not just "where" but "where-when"
 - **PEP 562 lazy loading** -- import one piece in a Lambda or notebook without pulling the whole dependency tree
+
+> **4.0.0 (October 2026)** removed the discontinued data.world connector (a breaking change), capped `pandas` below 3.0, and added the dual-source Census client with API-to-bulk fallback and provenance. See the [[Census Data Guide]] and [[Design Patterns]] for what changed and why.
 
 ## Guides
 

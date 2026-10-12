@@ -86,10 +86,10 @@ fig = create_bar_chart(data, x="county", y="population", title="Population by Co
 fig = create_choropleth_map(gdf, column="population", title="Population Density")
 
 # Bivariate choropleth (two variables on one map)
-fig = create_bivariate_choropleth(gdf, x_col="income", y_col="education")
+fig = create_bivariate_choropleth(gdf, x_column="income", y_column="education")
 
-# Dashboard (multiple charts in one figure)
-fig = create_dashboard(data, charts=["bar", "line", "scatter"])
+# Dashboard: pass a list of chart configs and a layout (no `data` arg)
+fig = create_dashboard(charts=[bar_config, line_config, scatter_config], layout="2x2")
 ```
 
 ### Chart Type Registry
@@ -117,7 +117,8 @@ from siege_utilities.reporting import (
 charts = create_dataframe_summary_charts(df)
 
 # Generate a specific chart type from DataFrame columns
-fig = generate_chart_from_dataframe(df, chart_type="bar", x="county", y="pop")
+# (x_column is a single column; y_columns is a list)
+fig = generate_chart_from_dataframe(df, chart_type="bar", x_column="county", y_columns=["pop"])
 ```
 
 ## Client Branding
@@ -160,19 +161,23 @@ from siege_utilities.reporting import (
 # See what layouts are built in
 print(BUILTIN_LAYOUTS)
 
-# Create a hex tile layout
-layout = hex_tile_layout(gdf, algorithm=Algorithm.GRID)
+# Create a hex tile layout from a source GeoDataFrame.
+# Algorithm members: GREEDY, HUNGARIAN, ANNEALING (default), FORCE_DIRECTED, ILP.
+layout = hex_tile_layout(gdf, algorithm=Algorithm.GREEDY)
 
-# Render the hex cartogram
+# Render the hex cartogram. hex_tile_map takes a values Series plus the layout,
+# not a GeoDataFrame + column name.
+values = gdf.set_index("state")["population"]
 fig = hex_tile_map(
-    gdf,
-    value_column="population",
-    sizing=Sizing.EQUAL,       # EQUAL, PROPORTIONAL, or CATEGORICAL
+    values,
+    layout,
+    sizing=Sizing.VALUE_PROPORTIONAL,   # EQUAL, VALUE_PROPORTIONAL, VALUE_SQRT
     title="US Population by State",
 )
 
-# Register a custom layout for reuse
-register_layout("my_layout", layout)
+# Register a custom layout for reuse. The second argument is a mapping of
+# name -> axial (q, r) hex coordinate, not a layout GeoDataFrame.
+register_layout("my_layout", {"CA": (0, 0), "NV": (1, 0)})
 ```
 
 ## 3D Maps
@@ -188,19 +193,19 @@ from siege_utilities.reporting import (
 )
 
 if PYDECK_AVAILABLE:
-    # 3D hexbin aggregation
+    # 3D hexbin aggregation (lat_col / lon_col; counts drive elevation)
     deck = create_3d_hexbin(
         df,
         lat_col="latitude",
-        lng_col="longitude",
-        elevation_col="population",
+        lon_col="longitude",
     )
 
-    # 3D column map
+    # 3D column map (value_col drives column height)
     deck = create_3d_columns(
-        gdf,
-        elevation_col="population",
-        color_col="growth_rate",
+        df,
+        lat_col="latitude",
+        lon_col="longitude",
+        value_col="population",
     )
 ```
 

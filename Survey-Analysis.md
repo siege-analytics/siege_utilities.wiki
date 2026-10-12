@@ -1,6 +1,6 @@
 # Survey Analysis
 
-The survey package implements a crosstab report engine modelled on the Quantipy hierarchy: View, Chain, Cluster, Stack. Built for Python 3.12+ on pandas and weightipy.
+The survey package implements a crosstab report engine modelled on the Quantipy hierarchy: View, Chain, Cluster, Stack. Runs on Python 3.11+ with pandas and weightipy.
 
 ## Installation
 
@@ -68,8 +68,10 @@ scheme = WeightScheme(
     },
 )
 
-weighted_df = apply_rim_weights(df, scheme)
-# weighted_df now has a weight column that adjusts the sample to match targets
+weighted_df = apply_rim_weights(df, scheme.targets)
+# apply_rim_weights takes the raw targets dict (scheme.targets), not the
+# WeightScheme object. weighted_df now has a weight column that adjusts the
+# sample to match targets.
 ```
 
 If weighting does not converge (targets are contradictory or the sample is too sparse), `WeightingConvergenceError` is raised with diagnostics.
@@ -81,11 +83,18 @@ Test whether differences between groups are statistically significant:
 ```python
 from siege_utilities.survey import column_proportion_test, chi_square_flag
 
+# Both functions annotate the Chain in place and return it (not a separate
+# result/flag object).
+
 # Column proportion test (are two percentages significantly different?)
-result = column_proportion_test(chain)
+# Appends significance-letter markers to the Chain's Views.
+chain = column_proportion_test(chain)
 
 # Chi-square flag (is the overall distribution significantly different?)
-flag = chi_square_flag(chain)
+# Sets chain.chi_square_significant and chain.chi_square_p.
+chain = chi_square_flag(chain)
+if chain.chi_square_significant:
+    print(f"significant, p={chain.chi_square_p}")
 ```
 
 ## Rendering to Report Arguments
@@ -112,7 +121,7 @@ argument = chain_to_argument(
 from siege_utilities.survey import Stack, Cluster
 
 cluster = Cluster(name="Demographics", chains=[chain1, chain2, chain3])
-stack = Stack(clusters=[cluster], weight_scheme=scheme)
+stack = Stack(name="Demographics Report", clusters=[cluster], weight_scheme=scheme)
 
 arguments = stack_to_arguments(stack)
 # One Argument per Chain, ready for the report generator
@@ -152,10 +161,8 @@ You can also use the standalone function:
 ```python
 from siege_utilities.survey import compare_waves
 
-comparison = compare_waves(
-    waves=[df_march, df_june, df_sept],
-    row_var="party",
-)
+# compare_waves takes a WaveSet (built as above), not a list of DataFrames.
+comparison = compare_waves(waveset, row_var="party")
 ```
 
 ## Client Survey Registry
@@ -187,7 +194,7 @@ scheme = WeightScheme(targets={
     "gender": {"Male": 0.48, "Female": 0.52},
     "age_group": {"18-34": 0.30, "35-54": 0.35, "55+": 0.35},
 })
-df = apply_rim_weights(raw_df, scheme)
+df = apply_rim_weights(raw_df, scheme.targets)
 
 # 2. Build crosstabs
 party_chain = build_chain(df, row_var="party", break_vars=["county"],

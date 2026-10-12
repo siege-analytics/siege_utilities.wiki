@@ -24,11 +24,11 @@ CENSUS DATA UNIVERSE
 -------------------------------------------------------------
   Complete count     | Sample survey     | Model-based
   Block-level detail | Block group min   | County minimum
-  Limited topics     | All topics        | Population only
+  Limited topics     | All topics        | Pop + demographics
 -------------------------------------------------------------
   PL 94-171          | 1-Year (65K+)     | Annual Estimates
   DHC                | 5-Year (all)      | Components of Change
-  Summary File 1     | PUMS microdata    | Vintage series
+  SF1 (2010-era)     | PUMS microdata    | Vintage series
 ```
 
 **Population Estimates Program (PEP)** fills the gaps between decennials. Estimates are benchmarked to the last Decennial count and adjusted forward using births, deaths, and migration.
@@ -67,16 +67,38 @@ siege_utilities includes a Census data intelligence layer that understands datas
 
 ### The Census Catalog
 
+`CensusCatalog` starts empty and is populated by a `CensusCatalogPopulator`, which
+is the only component that talks to the Census API to discover datasets, tables,
+and variables. You read the populated catalog through its properties and `search`:
+
 ```python
-from siege_utilities.geo.census.catalog import CensusCatalog
+from siege_utilities.geo.census.catalog_populator import CensusCatalogPopulator
 
-catalog = CensusCatalog()
+populator = CensusCatalogPopulator()
 
-# What datasets are available?
-datasets = catalog.list_datasets()
+# Discover a year-based dataset (ACS 5-Year 2022) from the live API
+catalog = populator.populate("acs5", year=2022)
 
-# What variables does ACS 5-Year have?
-variables = catalog.list_variables("acs5", year=2022)
+# Read what was discovered
+datasets = catalog.datasets                 # the discovered datasets
+hits = catalog.search("median household income")
+tables = catalog.tables_for_geography("tract")
+```
+
+#### Yearless timeseries datasets
+
+New in 4.0.0. Some Census programs publish a timeseries rather than year-stamped
+vintages. Pass `year=None` and the populator uses the
+`timeseries/{program}/{dataset}/` grammar instead of a year-based path; the
+resulting dataset carries the raw `timeseries_variables` and `timeseries_groups`
+metadata (timeseries variables are a flat namespace that does not fit the ACS
+table-code model, so they are retained rather than dropped):
+
+```python
+catalog = CensusCatalogPopulator().populate("eits/resconst", year=None)
+dataset = catalog.datasets[0]
+dataset.timeseries_variables   # flat variable namespace
+dataset.timeseries_groups
 ```
 
 ### The Variable Registry
@@ -105,11 +127,45 @@ selector = DatasetSelector()
 For direct Census API access:
 
 ```python
-from siege_utilities.geo.census.api import CensusAPIClient
+from siege_utilities.geo.census.api import CensusAPI
 
-client = CensusAPIClient(api_key="your-key-here")
+client = CensusAPI(api_key="your-key-here")
+# optional: timeout=, cache_dir=, cache_backend=, cache_ttl=
 # Fetch data from Census API endpoints
 ```
+
+### Dual-source retrieval (API with bulk fallback)
+
+New in 4.0.0. The Census API has rate limits and outages; the bulk table-based
+Summary File service is always available but slower and shaped differently. The
+dual-source client serves the same tabular result from either and records which
+source answered, so a rate limit or outage degrades gracefully instead of
+failing the pull.
+
+```python
+from siege_utilities.geo.census.dual_source import (
+    DualSourceCensusClient, ApiSource, BulkFileSource, AlternationPolicy,
+)
+
+client = DualSourceCensusClient(
+    ApiSource(api),                 # primary: the live API
+    BulkFileSource(cache_dir),      # secondary: ACS table-based Summary Files
+    AlternationPolicy(),            # defaults: retry the API on rate-limit/timeout, then fall back once
+)
+
+frame, prov = client.fetch(
+    variables=["B01003_001E"], year=2022, dataset="acs5",
+    geography="county", state_fips="06",
+)
+# prov.source is "api" or "bulk"; prov.degraded is True when the fallback fired.
+```
+
+`BulkFileSource` reads ACS detailed tables directly from the table-based Summary
+File service (`acs1`/`acs5`; nation, state, county, tract, block group, place),
+returning a frame with the same shape as the API (GEOID, NAME, estimate and MOE
+columns) so the fallback is invisible to callers. If both sources fail, the last
+error propagates rather than returning an empty frame. See [[Design Patterns]]
+for the protocol and how to add a third source.
 
 ## Downloading Boundaries by Geography Level
 
@@ -159,9 +215,10 @@ Census data has vintages. Using the wrong vintage produces wrong results:
 When boundaries change between vintages, you need crosswalks to make data comparable:
 
 ```python
-from siege_utilities.geo.crosswalk import CrosswalkManager
+from siege_utilities.geo.crosswalk import CrosswalkClient
 
-# The crosswalk package handles tract-to-tract mappings across vintages
+# The crosswalk package handles tract-to-tract mappings across vintages.
+# (Or use the get_crosswalk(...) / apply_crosswalk(...) helpers.)
 ```
 
 ## Combining Data with Boundaries

@@ -93,7 +93,7 @@ engine = get_engine("pandas")
 df = seats(engine, state_code="CA")
 ```
 
-**Note on parameter binding:** Readers pass `params=` to `engine.query()`. This works correctly on PostGIS and pandas engines. Spark and DuckDB engines currently ignore `params` -- callers targeting those backends must apply filters through the engine's own mechanisms.
+**Note on parameter binding:** Readers pass `params=` to `engine.query()`. PostGIS forwards them to the underlying read. DuckDB silently ignores `params`, so a filter passed that way has no effect. Spark is stricter still -- its `query()` rejects any engine-specific kwarg and raises `NotImplementedError` if `params` is supplied. The pandas engine requires a `connection=` kwarg and raises without one, so a reader on pandas needs a connection-bound engine. In short: use PostGIS for parameter-bound reader queries; on the other engines, apply filters through the engine's own mechanisms rather than `params`.
 
 ## Relationship to Geospatial Data
 

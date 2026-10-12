@@ -64,7 +64,7 @@ if result.matched:
     print(f"County: {result.county_fips}")
     print(f"Tract: {result.tract}")
     print(f"Block: {result.block}")
-    print(f"Lat: {result.latitude}, Lng: {result.longitude}")
+    print(f"Lat: {result.lat}, Lng: {result.lon}")
 ```
 
 ### Batch Geocoding
@@ -79,10 +79,10 @@ from siege_utilities.geo.providers.census_geocoder import (
     CensusVintage,
 )
 
-# addresses is a list of (id, street, city, state, zip) tuples
+# addresses is a list of dicts with keys: id, street, city, state, zipcode
 addresses = [
-    ("1", "1600 Pennsylvania Ave NW", "Washington", "DC", "20500"),
-    ("2", "350 Fifth Ave", "New York", "NY", "10118"),
+    {"id": "1", "street": "1600 Pennsylvania Ave NW", "city": "Washington", "state": "DC", "zipcode": "20500"},
+    {"id": "2", "street": "350 Fifth Ave", "city": "New York", "state": "NY", "zipcode": "10118"},
 ]
 
 # Small batch (under 10,000)
@@ -269,7 +269,7 @@ For geometry-level reprojection with explicit axis-order control:
 from siege_utilities.geo.crs import reproject_geom, reproject_if_needed
 
 # Reproject a GeoDataFrame to match a target CRS
-gdf = reproject_if_needed(gdf, target_crs="EPSG:3857")
+gdf = reproject_if_needed(gdf, "EPSG:3857")
 
 # Reproject a single geometry with axis-order control
 # "trad_gis" = lon-first (file conventions, most common)

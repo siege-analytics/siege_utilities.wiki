@@ -22,3 +22,7 @@
 **Domain**
 
 - [[Political Data]]
+
+**Extending**
+
+- [[Design Patterns]]
