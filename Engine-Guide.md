@@ -16,7 +16,11 @@ The engine abstraction lets you run the same analytical operations on different 
 ## Basic Usage
 
 ```python
-from siege_utilities.engines.dataframe_engine import get_engine, Engine
+# Either import works; the top-level re-export also carries the 9.0 seams
+from siege_utilities.engines import get_engine, available_engines
+from siege_utilities.engines.dataframe_engine import Engine
+
+available_engines()            # ['duckdb', 'pandas', 'postgis', 'spark']
 
 # String or enum -- both work
 engine = get_engine("pandas")
@@ -67,6 +71,36 @@ All engines support: `sum`, `mean`, `avg`, `count`, `min`, `max`, `first`, `last
 Spark additionally supports: `approx_count_distinct`.
 
 `mean` and `avg` are interchangeable -- both are accepted and normalized to the engine's native spelling.
+
+## `query()` vs `query_to_pandas()` (9.0)
+
+Every `DataFrameEngine` has a normalized query contract:
+
+- **`engine.query(sql)`** returns the engine's **native** DataFrame (a pandas frame for the pandas engine, a Spark DataFrame for Spark, and so on) -- use it when you want to stay on the engine and keep composing.
+- **`engine.query_to_pandas(sql)`** runs `query()` and returns an **eager** `pandas.DataFrame` -- use it when you need a materialized pandas frame regardless of which engine produced it.
+
+```python
+engine = get_engine("duckdb")
+native = engine.query("SELECT state, SUM(count) AS n FROM voters GROUP BY state")  # DuckDB-native
+pdf    = engine.query_to_pandas("SELECT * FROM voters LIMIT 100")                  # always pandas
+```
+
+If you previously relied on `query()` returning pandas from a non-pandas engine, switch that call site to `query_to_pandas()`.
+
+## Registering a Custom Engine (9.0)
+
+A downstream project can add its own executor (a lakehouse/Delta engine, a Sedona-native engine) **without** editing the built-in `Engine` enum or `dataframe_engine.py`:
+
+```python
+from siege_utilities.engines import (
+    register_engine, unregister_engine, available_engines, get_engine,
+)
+
+register_engine("delta", MyDeltaEngine)   # MyDeltaEngine subclasses DataFrameEngine
+engine = get_engine("delta")
+```
+
+`register_engine` validates that the class is a `DataFrameEngine` subclass and refuses to shadow a built-in name; `get_engine` resolves a registered custom name after the built-ins.
 
 ## Technology-Appropriate Implementation
 

@@ -16,6 +16,31 @@ For 3D maps, also install:
 pip install "siege-utilities[3d]"
 ```
 
+## ReportSpec: Author Once, Render to Many Formats (9.0)
+
+`ReportSpec` is the 9.0 entry point for reporting. You author the content **once** as a spec, then render the same spec to HTML, CSV/XLSX, PDF or PPTX -- no re-authoring per format. It sits on top of the existing `render_html_report` / `export_arguments` / `ReportGenerator` / `PowerPointGenerator` contracts, so the lower-level generators below are unchanged; reach for `ReportSpec` when one spec should fan out to several formats.
+
+```python
+from siege_utilities.reporting import ReportSpec
+from siege_utilities.reporting.pages.page_models import Argument, TableType
+
+spec = ReportSpec(
+    title="Vote Intent by Region",
+    client_name="Siege Analytics",
+    arguments=[Argument(headline="Regional split",
+                        narrative="Democratic share is strongest in the North.",
+                        table=my_dataframe,
+                        table_type=TableType.CROSS_TAB)],
+)
+
+html = spec.to_html()                  # standalone branded HTML string
+spec.to_pdf("report.pdf")              # writes the PDF at the given path (returns the path)
+pptx_path = spec.to_pptx()             # writes a PPTX via PowerPointGenerator (returns a Path)
+csv_bytes = spec.to_tabular("csv")     # bytes; or "xlsx"
+```
+
+Each renderer has its own output convention: `to_pdf(output_path, ...)` writes to the path you give it, `to_pptx(...)` writes a generated file and returns its `Path`, `to_html()` returns an HTML string, and `to_tabular(fmt)` returns bytes. `theme` is a **render-time** choice on every format -- set a default on the spec and override per call (`spec.to_html(theme=...)`); `theme`, `output_dir` and `asset_registry` are keyword-only on the PDF/PPTX renderers.
+
 ## PDF Reports
 
 ```python

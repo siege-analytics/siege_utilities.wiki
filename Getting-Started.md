@@ -26,9 +26,9 @@ Adds pandas, numpy, openpyxl, pyarrow, scipy, and faker. Enough for tabular work
 pip install "siege-utilities[geo]"
 ```
 
-Adds the pure-Python geo stack: geopandas, shapely, pyproj, geopy, rtree, mapclassify, tobler, censusgeocode, and more. This is the gravitational center of the library -- most workflows start here, and it installs cleanly without any system C libraries.
+Adds the geo stack: geopandas, shapely, pyproj, fiona, geopy, rtree, mapclassify, tobler, osmnx, pysal, numba, censusgeocode, and more. This is the gravitational center of the library -- most workflows start here. With compatible binary wheels it installs **without system GDAL**, because those wheels (Fiona, Shapely, PyProj, etc.) bundle their own GDAL/GEOS/PROJ.
 
-**Note:** GDAL is deliberately NOT part of `[geo]` -- `[geo]` is pure-Python by design so it installs on Databricks, Lambda, and locked-down environments. If you specifically need GDAL bindings (for example to read Shapefiles directly), install the separate `gdal` extra, version-matched to your system GDAL:
+**Note:** the native OSGeo bindings (`from osgeo import gdal`) are a separate opt-in `[gdal]` extra — not part of `[geo]`. The wheel-based `[geo]` stack needs no system GDAL on common platforms; you only need a system `libgdal` if pip has to **build Fiona or Rasterio from source** (or you install Pyogrio), or if you want the native `[gdal]` bindings, in which case pin them to your installed libgdal:
 
 ```bash
 pip install "siege-utilities[geo]"
